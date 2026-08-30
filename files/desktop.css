@@ -313,6 +313,8 @@ body {
     height: 100%;
     pointer-events: none;
     /* Initially allow clicks to pass through */
+    z-index: 20;
+    /* Above desktop-icons (z-index: 10) so windows render in front */
 }
 
 .window,

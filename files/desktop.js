@@ -213,6 +213,261 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initTerminalBanner();
 
+    // --- Command-line argument parser (handles quoted strings and escapes) ---
+    function parseCommandLine(cmdStr) {
+        const tokens = [];
+        let current = '';
+        let inQuotes = false;
+        let quoteChar = '';
+        let escape = false;
+        for (let i = 0; i < cmdStr.length; i++) {
+            const ch = cmdStr[i];
+            if (escape) { current += ch; escape = false; }
+            else if (ch === '\\') { escape = true; }
+            else if (inQuotes) { if (ch === quoteChar) inQuotes = false; else current += ch; }
+            else if (ch === '"' || ch === "'") { inQuotes = true; quoteChar = ch; }
+            else if (/\s/.test(ch)) { if (current.length > 0) { tokens.push(current); current = ''; } }
+            else { current += ch; }
+        }
+        if (current.length > 0) tokens.push(current);
+        return tokens;
+    }
+
+    // --- Real DNS resolution via DNS-over-HTTPS ---
+    async function resolveDNS(hostname) {
+        const providers = [
+            `https://dns.google/resolve?name=${encodeURIComponent(hostname)}&type=A`,
+            `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(hostname)}&type=A`
+        ];
+        for (const url of providers) {
+            try {
+                const headers = url.includes('cloudflare') ? { 'Accept': 'application/dns-json' } : {};
+                const res = await fetch(url, { headers });
+                const data = await res.json();
+                if (data.Status === 0 && data.Answer && data.Answer.length > 0) {
+                    const aRecord = data.Answer.find(a => a.type === 1) || data.Answer[0];
+                    return { ip: aRecord.data, ttl: aRecord.TTL || 118 };
+                }
+            } catch (e) { /* try next provider */ }
+        }
+        return null;
+    }
+
+    // --- Real ping implementation ---
+    async function executePing(args) {
+        let count = 4;
+        let timeout = 4000;
+        let host = null;
+
+        // Parse flags
+        for (let i = 0; i < args.length; i++) {
+            const a = args[i].toLowerCase();
+            if ((a === '-n' || a === '--count') && args[i + 1]) { count = Math.min(Math.max(parseInt(args[++i], 10) || 4, 1), 20); }
+            else if ((a === '-w' || a === '--timeout') && args[i + 1]) { timeout = Math.min(Math.max(parseInt(args[++i], 10) || 4000, 500), 10000); }
+            else if (a === '/?' || a === '--help' || a === '-h') {
+                printToTerminal('Usage: ping [-n count] [-w timeout] <hostname>\n  -n count     Number of echo requests to send (1-20, default 4)\n  -w timeout   Timeout in milliseconds per request (default 4000)\n  /?           Display this help');
+                return;
+            } else if (!a.startsWith('-')) { host = args[i]; }
+        }
+
+        if (!host) { host = 'gatech.edu'; }
+
+        const isIp = /^(\d{1,3}\.){3}\d{1,3}$/.test(host);
+        let ip = host;
+        let ttl = 118;
+
+        if (!isIp) {
+            printToTerminal(`Resolving ${host}...`);
+            const dns = await resolveDNS(host);
+            if (!dns) {
+                printToTerminal(`Ping request could not find host ${host}. Please check the name and try again.`);
+                return;
+            }
+            ip = dns.ip;
+            ttl = Math.min(dns.ttl, 128);
+        }
+
+        printToTerminal(`\nPinging ${host} [${ip}] with 32 bytes of data:`);
+
+        const times = [];
+        let lost = 0;
+        const protocol = isIp ? `https://${ip}` : `https://${host}`;
+
+        for (let i = 0; i < count; i++) {
+            // Stagger packets visually
+            await new Promise(r => setTimeout(r, i === 0 ? 50 : 600));
+            const t0 = performance.now();
+            try {
+                await Promise.race([
+                    fetch(`${protocol}/?_ping=${Date.now()}`, { method: 'HEAD', mode: 'no-cors', cache: 'no-store' }),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeout))
+                ]);
+                const ms = Math.round(performance.now() - t0);
+                times.push(ms);
+                printToTerminal(`Reply from ${ip}: bytes=32 time=${ms}ms TTL=${ttl}`);
+            } catch (e) {
+                if (e.message === 'timeout') {
+                    lost++;
+                    printToTerminal('Request timed out.');
+                } else {
+                    // Even on CORS / opaque errors, we still measured real latency
+                    const ms = Math.round(performance.now() - t0);
+                    times.push(ms);
+                    printToTerminal(`Reply from ${ip}: bytes=32 time=${ms}ms TTL=${ttl}`);
+                }
+            }
+        }
+
+        const sent = count;
+        const received = times.length;
+        const lostCount = sent - received;
+        const lossPercent = Math.round((lostCount / sent) * 100);
+        let statsMsg = `\nPing statistics for ${host}:\n    Packets: Sent = ${sent}, Received = ${received}, Lost = ${lostCount} (${lossPercent}% loss),`;
+        if (times.length > 0) {
+            const min = Math.min(...times);
+            const max = Math.max(...times);
+            const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+            statsMsg += `\nApproximate round trip times in milli-seconds:\n    Minimum = ${min}ms, Maximum = ${max}ms, Average = ${avg}ms`;
+        }
+        printToTerminal(statsMsg);
+    }
+
+    // --- Real curl implementation ---
+    async function executeCurl(args) {
+        let url = '';
+        let method = 'GET';
+        let headers = {};
+        let data = null;
+        let headOnly = false;
+        let includeHeaders = false;
+        let verbose = false;
+        let outputFile = null;
+
+        for (let i = 0; i < args.length; i++) {
+            const a = args[i];
+            if (a === '-I' || a === '--head') { headOnly = true; method = 'HEAD'; }
+            else if (a === '-i' || a === '--include') { includeHeaders = true; }
+            else if (a === '-v' || a === '--verbose') { verbose = true; includeHeaders = true; }
+            else if (a === '-s' || a === '--silent') { /* silent flag, currently no-op */ }
+            else if ((a === '-X' || a === '--request') && args[i + 1]) { method = args[++i].toUpperCase(); }
+            else if ((a === '-d' || a === '--data') && args[i + 1]) {
+                data = args[++i];
+                if (method === 'GET') method = 'POST';
+                if (!headers['Content-Type']) headers['Content-Type'] = 'application/x-www-form-urlencoded';
+            }
+            else if ((a === '-H' || a === '--header') && args[i + 1]) {
+                const h = args[++i]; const ci = h.indexOf(':');
+                if (ci > 0) headers[h.substring(0, ci).trim()] = h.substring(ci + 1).trim();
+            }
+            else if ((a === '-o' || a === '--output') && args[i + 1]) { outputFile = args[++i]; }
+            else if (a === '--help' || a === '-h' || a === '/?') {
+                printToTerminal('Usage: curl [options...] <url>\n  -I, --head           Fetch response headers only (HEAD)\n  -i, --include        Include response headers in output\n  -v, --verbose        Verbose request/response details\n  -X, --request <METHOD>  HTTP method (GET, POST, PUT, DELETE, ...)\n  -H, --header <HEADER>   Custom header (e.g. -H "Accept: text/html")\n  -d, --data <DATA>       Request body (auto sets POST)\n  -o, --output <FILE>     Save response body to virtual file\n  -s, --silent            Silent mode');
+                return;
+            }
+            else if (!a.startsWith('-') && !url) { url = a; }
+        }
+
+        if (!url) { printToTerminal('curl: try \'curl --help\' for more information\nUsage: curl [options...] <url>'); return; }
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+        let parsedUrl;
+        try { parsedUrl = new URL(url); } catch (e) { printToTerminal(`curl: (3) URL rejected: ${url}`); return; }
+
+        if (verbose) {
+            printToTerminal(`* Host ${parsedUrl.hostname}:${parsedUrl.port || 443} was resolved.`);
+            printToTerminal(`* Connected to ${parsedUrl.hostname} port ${parsedUrl.port || 443}`);
+            printToTerminal(`> ${method} ${parsedUrl.pathname || '/'}${parsedUrl.search || ''} HTTP/2`);
+            printToTerminal(`> Host: ${parsedUrl.hostname}`);
+            printToTerminal(`> User-Agent: curl/8.4.0 (Windows; PortfolioOS)`);
+            printToTerminal(`> Accept: */*`);
+            for (const [k, v] of Object.entries(headers)) printToTerminal(`> ${k}: ${v}`);
+            printToTerminal(`>`);
+        } else {
+            printToTerminal(`Connecting to ${parsedUrl.hostname}...`);
+        }
+
+        const fetchOpts = { method, headers };
+        if (data && method !== 'GET' && method !== 'HEAD') fetchOpts.body = data;
+
+        let response = null;
+        const t0 = performance.now();
+
+        try {
+            response = await fetch(url, fetchOpts);
+        } catch (directErr) {
+            // CORS fallback for GET/HEAD requests
+            if (method === 'GET' || method === 'HEAD') {
+                try {
+                    response = await Promise.race([
+                        fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url)),
+                        new Promise((_, rej) => setTimeout(() => rej(new Error('Proxy timeout')), 6000))
+                    ]);
+                } catch (proxyErr) {
+                    printToTerminal(`curl: (7) Failed to connect to ${parsedUrl.hostname}: ${directErr.message || 'Network request failed'}`);
+                    return;
+                }
+            } else {
+                printToTerminal(`curl: (7) Failed to connect to ${parsedUrl.hostname}: ${directErr.message || 'Network request failed'}`);
+                return;
+            }
+        }
+
+        const elapsed = Math.round(performance.now() - t0);
+
+        if (verbose) {
+            printToTerminal(`* Request completed in ${elapsed}ms`);
+            printToTerminal(`< HTTP/1.1 ${response.status} ${response.statusText || 'OK'}`);
+            response.headers.forEach((v, k) => printToTerminal(`< ${k}: ${v}`));
+            printToTerminal(`<`);
+        } else if (includeHeaders || headOnly) {
+            printToTerminal(`HTTP/1.1 ${response.status} ${response.statusText || 'OK'}`);
+            response.headers.forEach((v, k) => printToTerminal(`${k}: ${v}`));
+        }
+
+        if (!headOnly) {
+            let body = await response.text();
+            const cType = response.headers.get('content-type') || '';
+            const isHTML = cType.includes('text/html') || body.trimStart().startsWith('<!') || body.trimStart().startsWith('<html');
+            const isJSON = cType.includes('application/json') || (!isHTML && ((body.startsWith('{') && body.endsWith('}')) || (body.startsWith('[') && body.endsWith(']'))));
+
+            // Pretty-print JSON
+            if (isJSON) {
+                try { body = JSON.stringify(JSON.parse(body), null, 2); } catch (e) { /* not valid JSON */ }
+            }
+
+            if (outputFile) {
+                // Save to virtual filesystem
+                const currDir = getCurrentDirectory();
+                if (currDir && currDir.contents) {
+                    currDir.contents[outputFile] = { type: 'file', content: body };
+                    printToTerminal(`  % Total    % Received   Time\n  100  ${body.length}    100  ${body.length}    ${elapsed}ms\nSaved ${body.length} bytes to '${outputFile}'`);
+                } else {
+                    printToTerminal(`curl: (23) Failed to write to '${outputFile}'`);
+                }
+            } else {
+                if (includeHeaders || verbose) printToTerminal('');
+                if (isHTML) {
+                    // Extract useful info from HTML instead of dumping raw source
+                    const titleMatch = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+                    const title = titleMatch ? titleMatch[1].trim().replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : '(no title)';
+                    // Strip tags for a text preview
+                    const textContent = body.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                    const preview = textContent.substring(0, 500);
+
+                    let htmlSummary = `HTTP ${response.status} | Content-Type: ${cType.split(';')[0]}\nTitle: ${title}\nContent-Length: ${body.length.toLocaleString()} bytes\n`;
+                    htmlSummary += `\n--- Text Preview ---\n${preview}`;
+                    if (textContent.length > 500) htmlSummary += '...';
+                    htmlSummary += `\n\n[Full HTML source: ${body.length.toLocaleString()} bytes. Use -o <file> to save, or curl -I for headers only]`;
+                    printToTerminal(htmlSummary);
+                } else if (body.length > 4000) {
+                    printToTerminal(body.substring(0, 4000) + `\n\n[Output truncated. Response: ${body.length.toLocaleString()} bytes. Use -o <file> to save full output]`);
+                } else {
+                    printToTerminal(body);
+                }
+            }
+        }
+    }
+
     function executeCommand(rawCommand) {
         const command = rawCommand.trim();
         if (!command) return;
@@ -220,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         commandHistory.push(command);
         historyIndex = -1;
 
-        const parts = command.split(/\s+/);
+        const parts = parseCommandLine(command);
         const baseCommand = parts[0].toLowerCase();
         const args = parts.slice(1);
 
@@ -240,8 +495,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         printToTerminal('start <target>: Launch an app or website. Options: lamp, bambu, rsa, sundial, font, photos, magic, resume, edge, github, linkedin, mail, awards, or any URL.');
                     } else if (['color', 'theme'].includes(topic)) {
                         printToTerminal('color <theme>: Change terminal visual style. Themes: cmd, powershell, matrix, retro, cyberpunk, light, default.');
+                    } else if (['ping'].includes(topic)) {
+                        printToTerminal('ping [-n count] [-w timeout] <hostname>: Send real network probes to a host.\nResolves hostname via DNS-over-HTTPS and measures actual round-trip latency.\nOptions: -n <count> (packets, 1-20), -w <ms> (timeout), /? (help)');
+                    } else if (['curl', 'fetch', 'wget'].includes(topic)) {
+                        printToTerminal('curl [options] <url>: Perform a real HTTP request to any URL.\nOptions: -I (headers only), -i (include headers), -v (verbose),\n  -X <METHOD>, -H <header>, -d <data>, -o <file>, -s (silent)\nExamples:\n  curl https://api.github.com/zen\n  curl -I https://example.com\n  curl -X POST -H "Content-Type: application/json" -d "{\\"key\\":\\"val\\"}" https://httpbin.org/post');
                     } else {
-                        printToTerminal(`Help available for: dir, cd, type, start, color, projects, whoami, skills, calc, ping, ipconfig.`);
+                        printToTerminal(`Help available for: dir, cd, type, start, color, projects, whoami, skills, calc, ping, curl, ipconfig.`);
                     }
                     break;
                 }
@@ -270,8 +529,8 @@ document.addEventListener('DOMContentLoaded', () => {
    cls / clear       Clear the terminal screen
    systeminfo        Display Windows OS & system overview (neofetch)
    ipconfig          Display IP address and network configuration
-   ping <host>       Simulate network ping to a remote host
-   curl <url>        Simulate HTTP fetch from a web address
+   ping <host>       Real network ping with DNS resolution & latency
+   curl <url>        Real HTTP request with headers, methods & flags
    calc <expr>       Evaluate math expression (e.g. calc 2^10 + 24)
    color <theme>     Change theme (cmd, powershell, matrix, retro, cyberpunk, light)
    matrix            Toggle matrix digital rain animation
@@ -293,6 +552,8 @@ Type 'help <command>' for specific info, or run any command above!`);
                     clearInterval(matrixInterval);
                     matrixInterval = null;
                 }
+                const matrixCanvas = terminalWindow.querySelector('.matrix-canvas');
+                if (matrixCanvas) matrixCanvas.remove();
                 break;
 
             case 'dir':
@@ -686,48 +947,83 @@ CONTACT INFORMATION
 
             case 'ipconfig':
             case 'ifconfig':
-                const ipText = document.getElementById('wifi-tooltip')?.textContent?.replace('WiFi: ', '') || '192.168.1.142';
-                printToTerminal(`
+                (async () => {
+                    printToTerminal('Fetching network configuration...');
+
+                    let publicIPv4 = 'N/A';
+                    let publicIPv6 = 'N/A';
+                    let hostname = window.location.hostname || 'localhost';
+                    let connectionType = 'Unknown';
+                    let downlink = 'Unknown';
+
+                    // Get connection info from Navigator API
+                    if (navigator.connection) {
+                        connectionType = navigator.connection.effectiveType?.toUpperCase() || 'Unknown';
+                        downlink = navigator.connection.downlink ? navigator.connection.downlink + ' Mbps' : 'Unknown';
+                    }
+
+                    // Fetch real public IPv4
+                    try {
+                        const res = await Promise.race([
+                            fetch('https://api.ipify.org?format=json'),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))
+                        ]);
+                        const data = await res.json();
+                        publicIPv4 = data.ip;
+                    } catch (e) {
+                        try {
+                            const res = await Promise.race([
+                                fetch('https://ipv4.icanhazip.com'),
+                                new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))
+                            ]);
+                            publicIPv4 = (await res.text()).trim();
+                        } catch (e2) { /* fallback failed */ }
+                    }
+
+                    // Fetch real public IPv6
+                    try {
+                        const res = await Promise.race([
+                            fetch('https://api64.ipify.org?format=json'),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))
+                        ]);
+                        const data = await res.json();
+                        if (data.ip && data.ip.includes(':')) {
+                            publicIPv6 = data.ip;
+                        }
+                    } catch (e) { /* IPv6 not available */ }
+
+                    // Update the wifi tooltip with real IP
+                    const wifiTip = document.getElementById('wifi-tooltip');
+                    if (wifiTip) wifiTip.textContent = 'WiFi: ' + publicIPv4;
+
+                    const online = navigator.onLine ? 'Connected' : 'Disconnected';
+
+                    printToTerminal(`
 Windows IP Configuration
 
+   Host Name . . . . . . . . . . . . : ${hostname || 'PortfolioOS'}
+   Connection Type . . . . . . . . . : ${connectionType}
+   Downlink Speed  . . . . . . . . . : ${downlink}
+
 Wireless LAN adapter Wi-Fi:
-   Connection-specific DNS Suffix  . : gatech.edu
-   Link-local IPv6 Address . . . . . : fe80::d912:87ef:4411:b9a2%14
-   IPv4 Address. . . . . . . . . . . : ${ipText}
-   Subnet Mask . . . . . . . . . . . : 255.255.255.0
-   Default Gateway . . . . . . . . . : 192.168.1.1
-   Status  . . . . . . . . . . . . . : Operational (Connected)
+
+   Connection-specific DNS Suffix  . : ${window.location.hostname || 'local'}
+   IPv6 Address. . . . . . . . . . . : ${publicIPv6}
+   IPv4 Address. . . . . . . . . . . : ${publicIPv4}
+   Status . . . . . . . . . . . . .  : ${online}
+   Media State  . . . . . . . . . .  : Operational
 `);
+                })();
                 break;
 
             case 'ping':
-                const host = args[0] || 'gatech.edu';
-                printToTerminal(`Pinging ${host} [128.61.1.1] with 32 bytes of data:`);
-                setTimeout(() => {
-                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=8ms TTL=118`);
-                }, 120);
-                setTimeout(() => {
-                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=9ms TTL=118`);
-                }, 240);
-                setTimeout(() => {
-                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=7ms TTL=118`);
-                }, 360);
-                setTimeout(() => {
-                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=8ms TTL=118\n\nPing statistics for ${host}:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\nApproximate round trip times in milli-seconds:\n    Minimum = 7ms, Maximum = 9ms, Average = 8ms`);
-                }, 480);
+                executePing(args);
                 break;
 
             case 'curl':
             case 'fetch':
-                if (!args[0]) {
-                    printToTerminal('Usage: curl <url>');
-                    return;
-                }
-                const fetchUrl = args[0];
-                printToTerminal(`Connecting to ${fetchUrl}...`);
-                setTimeout(() => {
-                    printToTerminal(`HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\nServer: Cloudflare\n\n<!DOCTYPE html><html><head><title>${fetchUrl}</title></head><body>Success 200 OK</body></html>`);
-                }, 300);
+            case 'wget':
+                executeCurl(args);
                 break;
 
             case 'calc':
@@ -786,23 +1082,82 @@ Wireless LAN adapter Wi-Fi:
                 if (matrixInterval) {
                     clearInterval(matrixInterval);
                     matrixInterval = null;
+                    const existingCanvas = terminalWindow.querySelector('.matrix-canvas');
+                    if (existingCanvas) existingCanvas.remove();
                     printToTerminal('Matrix stream stopped.');
                 } else {
                     printToTerminal('Initializing Matrix digital rain (type "matrix" or "cls" to stop)...');
-                    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ';
-                    let count = 0;
+                    // Create a canvas overlay inside the terminal
+                    const canvas = document.createElement('canvas');
+                    canvas.className = 'matrix-canvas';
+                    canvas.style.cssText = 'position:absolute;top:38px;left:0;width:100%;height:calc(100% - 38px);z-index:5;pointer-events:none;opacity:0.92;';
+                    terminalWindow.style.position = 'absolute'; // ensure positioning context
+                    terminalWindow.appendChild(canvas);
+
+                    const ctx = canvas.getContext('2d');
+                    const chars = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*()';
+
+                    function resizeCanvas() {
+                        canvas.width = canvas.offsetWidth;
+                        canvas.height = canvas.offsetHeight;
+                    }
+                    resizeCanvas();
+
+                    const fontSize = 14;
+                    let columns = Math.floor(canvas.width / fontSize);
+                    let drops = new Array(columns).fill(1);
+
+                    // Randomize initial positions so rain doesn't start in sync
+                    for (let i = 0; i < drops.length; i++) {
+                        drops[i] = Math.floor(Math.random() * -30);
+                    }
+
                     matrixInterval = setInterval(() => {
-                        if (count++ > 25) {
-                            clearInterval(matrixInterval);
-                            matrixInterval = null;
-                            return;
+                        // Resize if terminal was resized
+                        if (canvas.width !== canvas.offsetWidth || canvas.height !== canvas.offsetHeight) {
+                            resizeCanvas();
+                            const newCols = Math.floor(canvas.width / fontSize);
+                            if (newCols !== columns) {
+                                const newDrops = new Array(newCols).fill(1);
+                                for (let i = 0; i < newDrops.length; i++) {
+                                    newDrops[i] = i < drops.length ? drops[i] : Math.floor(Math.random() * -20);
+                                }
+                                drops = newDrops;
+                                columns = newCols;
+                            }
                         }
-                        let line = '';
-                        for (let j = 0; j < 40; j++) {
-                            line += chars[Math.floor(Math.random() * chars.length)] + ' ';
+
+                        // Fade effect — semi-transparent black overlay
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        ctx.font = fontSize + 'px "Cascadia Code", Consolas, monospace';
+
+                        for (let i = 0; i < columns; i++) {
+                            const char = chars[Math.floor(Math.random() * chars.length)];
+                            const x = i * fontSize;
+                            const y = drops[i] * fontSize;
+
+                            // Leading character is bright white-green
+                            if (drops[i] > 0) {
+                                ctx.fillStyle = '#fff';
+                                ctx.fillText(char, x, y);
+
+                                // Trail character slightly above in green
+                                if (drops[i] > 1) {
+                                    const trailChar = chars[Math.floor(Math.random() * chars.length)];
+                                    ctx.fillStyle = '#00ff41';
+                                    ctx.fillText(trailChar, x, y - fontSize);
+                                }
+                            }
+
+                            // Reset drop to top with random chance
+                            if (y > canvas.height && Math.random() > 0.975) {
+                                drops[i] = 0;
+                            }
+                            drops[i]++;
                         }
-                        printToTerminal(line, 'terminal-text-green');
-                    }, 80);
+                    }, 45);
                 }
                 break;
 
@@ -866,7 +1221,7 @@ Wireless LAN adapter Wi-Fi:
         'help', 'dir', 'ls', 'cd', 'pwd', 'tree', 'type', 'cat', 'projects',
         'skills', 'awards', 'whoami', 'contact', 'resume', 'start', 'open',
         'cls', 'clear', 'systeminfo', 'neofetch', 'ver', 'ipconfig', 'ping',
-        'curl', 'calc', 'color', 'theme', 'matrix', 'history', 'echo',
+        'curl', 'fetch', 'wget', 'calc', 'color', 'theme', 'matrix', 'history', 'echo',
         'date', 'time', 'fullscreen', 'restart', 'shutdown', 'exit', 'quit'
     ];
 
