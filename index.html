@@ -50,7 +50,7 @@
                     <div title="Aarush Magic" class="taskbar-icon" id="magicButton">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                     </div>
-                    <div title="RSA Ecnryption" class="taskbar-icon" id="rsaButton">
+                    <div title="RSA Encryption" class="taskbar-icon" id="rsaButton">
                         <i class="fa-solid fa-fingerprint"></i>
                     </div>
                     <div title="Sundial Maker" class="taskbar-icon" id="sundialButton">
@@ -61,6 +61,12 @@
                     </div>
                     <div title="Photo Carousel" class="taskbar-icon" id="imageButton">
                         <i class="fa-solid fa-images"></i>
+                    </div>
+                    <div title="Linked Lamp: Open-Source IoT Device" class="taskbar-icon" id="lampButton">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div title="BambuControl - 3D Printer Security System" class="taskbar-icon" id="bambuButton">
+                        <i class="fa-solid fa-print"></i>
                     </div>
                     <!-- Add more taskbar icons here -->
                 </div>
@@ -210,30 +216,7 @@
                 </div>
                 <div class="folder-content">
                     <ul id="awards-list">
-                        <li data-name="mat" id="mat"><i class="fas fa-trophy"></i> Mu Alpha Theta
-                            High
-                            School Scholarship - 2024<span class="search-keywords" style="display: none;">mat, mu alpha
-                                theta, scholarship</span></li>
-                        <li data-name="dhsmath" id="dhsmath"><i class="fas fa-trophy"></i> Certificate of
-                            Excellence in Mathematics - 2024 <span class="search-keywords" style="display: none;">award,
-                                excellence, honor, math</span></li>
-                        <li data-name="scibowl" id="scibowl"><i class="fas fa-trophy"></i> 2nd Place in GA
-                            Science
-                            Bowl Regionals - 2024 <span class="search-keywords" style="display: none;">science bowl,
-                                regionals, 2nd, second</span></li>
-                        <li data-name="dcsdtech23" id="dcsdtech23"><i class="fas fa-trophy"></i> 1st Place in
-                            Dekalb County Tech Fair - 2023 <span class="search-keywords" style="display: none;">tech
-                                fair, technology fair, first, 1st</span></li>
-                        <li data-name="gatech23" id="gatech23"><i class="fas fa-trophy"></i> 2nd Place in GA
-                            State Tech Competition - 2023 <span class="search-keywords" style="display: none;">award,
-                                accomplishment, merit</span></li>
-                        <li data-name="calccomp4" id="calccomp4"><i class="fas fa-trophy"></i> 4th Place in GA State
-                            Calculus Competition - 2023 <span class="search-keywords" style="display: none;">award,
-                                excellence, honor</span></li>
-                        <li data-name="calccomp1" id="calccomp1"><i class="fas fa-trophy"></i> 1st Place in GA State
-                            Calculus Competition (Team) - 2023 <span class="search-keywords"
-                                style="display: none;">award,
-                                excellence, honor</span></li>
+                        <li data-name="honors26" id="honors26"><i class="fas fa-trophy"></i> Innovation in Honors Award - 2026 <span class="search-keywords" style="display: none;">innovation, honors, award, honors program, 2026</span></li>
                         <li data-name="multimorley" id="multimorley"><i class="fas fa-trophy"></i> Tom Morley Award
                             in Multivariable Calculus - 2023 <span class="search-keywords"
                                 style="display: none;">morley, multi, multivariable</span></li>
@@ -255,18 +238,25 @@
 
             <!-- Terminal Window -->
             <div class="window terminal-window" id="terminal-window">
-                <div class="window-titlebar">
-                    <span class="window-title">Terminal</span>
+                <div class="window-titlebar terminal-titlebar">
+                    <div class="terminal-tabs">
+                        <div class="terminal-tab active">
+                            <i class="fa-solid fa-terminal terminal-tab-icon"></i>
+                            <span class="terminal-tab-title" id="terminal-tab-title">Command Prompt</span>
+                        </div>
+                    </div>
                     <div class="window-buttons">
-                        <span class="window-close" data-window="terminal-window"><i class="fas fa-times"></i></span>
+                        <span class="window-button window-minimize" id="terminal-minimize" title="Minimize"><i class="fas fa-minus"></i></span>
+                        <span class="window-button window-maximize" id="terminal-maximize" title="Maximize"><i class="far fa-square"></i></span>
+                        <span class="window-close" data-window="terminal-window" title="Close"><i class="fas fa-times"></i></span>
                     </div>
                 </div>
                 <div class="window-content" id="terminal-content">
                     <div class="terminal-output" id="terminal-output"></div>
                     <div class="terminal-input-line">
-                        <span class="terminal-prompt">C:/></span>
-                        <input type="text" class="terminal-input" id="terminal-input" autocomplete=“off”
-                            placeholder="Enter command">
+                        <span class="terminal-prompt" id="terminal-prompt">C:\Users\Aarush&gt;</span>
+                        <input type="text" class="terminal-input" id="terminal-input" autocomplete="off" spellcheck="false"
+                            placeholder="">
                     </div>
                 </div>
                 <div class="window-resize-handle window-resize-nw"></div>
@@ -282,8 +272,7 @@
             <!-- Bing Window -->
             <div class="window bing-window" id="bing-window">
                 <div class="window-titlebar">
-                    <i class="fa-solid fa-chevron-left" id="bing-back"></i><span class="window-title"> &emsp;Microsoft
-                        Edge</span>
+                    <i class="fa-solid fa-chevron-left" id="bing-back"></i><span class="window-title"> &emsp;Edge Browser</span>
                     <div class="window-buttons">
                         <span class="window-close" data-window="bing-window"><i class="fas fa-times"></i></span>
                     </div>

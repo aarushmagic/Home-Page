@@ -58,35 +58,103 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentZIndex = 1;
 
-    // --- Terminal Functionality --- (rest of your terminal JavaScript - keep all of it) ...
+    // --- Windows Terminal Functionality ---
+    const terminalWindow = document.getElementById('terminal-window');
     const terminalInput = document.getElementById('terminal-input');
     const terminalOutput = document.getElementById('terminal-output');
+    const terminalPrompt = document.getElementById('terminal-prompt');
+    const terminalTabTitle = document.getElementById('terminal-tab-title');
+    const terminalMinimize = document.getElementById('terminal-minimize');
+    const terminalMaximize = document.getElementById('terminal-maximize');
 
-    // --- Dynamic File System based on HTML Content --- (rest of your file system JavaScript - keep all of it) ...
+    let commandHistory = [];
+    let historyIndex = -1;
+    let terminalInitialized = false;
+    let matrixInterval = null;
+
     function buildFileSystem() {
         return {
-            '/': {
-                type: 'dir',
-                contents: {
-                    'Resume': { type: 'file', elementId: 'resume-icon' },
-                    'LinkedIn': { type: 'file', elementId: 'linkedin-icon' },
-                    'GitHub': { type: 'file', elementId: 'github-icon' },
-                    'Edge': { type: 'file', elementId: 'bing-icon' },
-                    'Email': { type: 'file', elementId: 'email-icon' },
-                    'Terminal': { type: 'file', elementId: 'terminal-icon' },
-                    'Awards': {
-                        type: 'dir',
-                        elementId: 'awards-icon',
-                        contents: {
-                            'Mu Alpha Theta Scholarship': { type: 'file', elementId: 'mat' },
-                            'Certificate of Excellence in Math': { type: 'file', elementId: 'dhsmath' },
-                            'Science Bowl Regionals': { type: 'file', elementId: 'scibowl' },
-                            'Dekalb County Tech Fair': { type: 'file', elementId: 'dcsdtech23' },
-                            'GA State Tech Competition': { type: 'file', elementId: 'gatech23' },
-                            'GA State Calculus Competition': { type: 'file', elementId: 'calccomp4' },
-                            'GA State Calculus Competition (Team)': { type: 'file', elementId: 'calccomp1' },
-                            'Tom Morley Award (Multivariable Calc)': { type: 'file', elementId: 'multimorley' },
-                            'Tom Morley Award (Linear Algebra)': { type: 'file', elementId: 'linearmorley' }
+            name: 'C:',
+            type: 'dir',
+            contents: {
+                'Users': {
+                    type: 'dir',
+                    contents: {
+                        'Aarush': {
+                            type: 'dir',
+                            contents: {
+                                'Projects': {
+                                    type: 'dir',
+                                    contents: {
+                                        'LinkedLamp': {
+                                            type: 'file',
+                                            content: 'Project: Linked Lamp - Open-Source IoT Device\nDates: Feb 2026 – Apr 2026\nDescription: Custom Wi-Fi friendship lamp with ESP32 non-blocking C++ firmware, MQTT real-time synchronization, and companion PWA.\nURL: https://linkedlamp.com\n(Type "start lamp" to launch)'
+                                        },
+                                        'BambuControl': {
+                                            type: 'file',
+                                            content: 'Project: BambuControl - 3D Printer Security System\nDates: Dec 2025 – Feb 2026\nAssociated: Georgia Tech John H. Martinson Honors Program\nDescription: Hybrid IoT access-control system for shared Bambu Lab 3D printers using Python, MQTT, Google Apps Script, and Levenshtein fuzzy matching.\nURL: https://github.com/aarushmagic/BambuControl\n(Type "start bambu" to launch)'
+                                        },
+                                        'RSA_Encryption': {
+                                            type: 'file',
+                                            content: 'Project: RSA Encryption Demo\nDescription: Interactive visualization and preview of RSA cryptographic keypair generation and encryption.\nURL: https://rsa.aarushmagic.com/preview\n(Type "start rsa" to launch)'
+                                        },
+                                        'Sundial_Maker': {
+                                            type: 'file',
+                                            content: 'Project: Sundial Maker\nDescription: Interactive 3D printable sundial generator with customized angles based on geolocation.\nURL: https://sundial.aarushmagic.com/make/two\n(Type "start sundial" to launch)'
+                                        },
+                                        'Font_Maker': {
+                                            type: 'file',
+                                            content: 'Project: Font Maker\nDescription: Tool to turn handwriting samples into custom usable TTF/OTF vector fonts.\nURL: https://fonts.aarushmagic.com\n(Type "start font" to launch)'
+                                        },
+                                        'Photo_Carousel': {
+                                            type: 'file',
+                                            content: 'Project: Aarush\'s Photos\nDescription: High-resolution photography gallery and photo carousel.\nURL: https://photos.aarushmagic.com\n(Type "start photos" to launch)'
+                                        },
+                                        'Aarush_Magic': {
+                                            type: 'file',
+                                            content: 'Project: Aarush Magic\nDescription: Portfolio of magic performances, illusions, and sleight-of-hand craft.\nURL: https://aarushmagic.com\n(Type "start magic" to launch)'
+                                        }
+                                    }
+                                },
+                                'Awards': {
+                                    type: 'dir',
+                                    elementId: 'awards-icon',
+                                    contents: {
+                                        'Innovation_in_Honors_Award_2026.txt': {
+                                            type: 'file',
+                                            elementId: 'honors26',
+                                            content: 'Award: Innovation in Honors Award - 2026\nOrganization: Georgia Tech John H. Martinson Honors Program\nHonored for: Engineering BambuControl access-control IoT architecture for the honors makerspace.'
+                                        },
+                                        'Tom_Morley_Multivariable_Calculus_2023.txt': {
+                                            type: 'file',
+                                            elementId: 'multimorley',
+                                            content: 'Award: Tom Morley Award in Multivariable Calculus - 2023\nOrganization: Georgia Tech School of Mathematics\nHonored for: Exceptional mathematical achievement in Multivariable Calculus.'
+                                        },
+                                        'Tom_Morley_Linear_Algebra_2022.txt': {
+                                            type: 'file',
+                                            elementId: 'linearmorley',
+                                            content: 'Award: Tom Morley Award in Linear Algebra - 2022\nOrganization: Georgia Tech School of Mathematics\nHonored for: Exceptional mathematical achievement in Linear Algebra.'
+                                        }
+                                    }
+                                },
+                                'Resume.pdf': {
+                                    type: 'file',
+                                    elementId: 'resume-icon',
+                                    content: 'Aarush Lanjharia - Resume\nEducation: B.S. in Computer Science @ Georgia Tech\nThreads: Intelligence & Cybersecurity\n(Type "start resume" to view PDF)'
+                                },
+                                'About_Me.txt': {
+                                    type: 'file',
+                                    content: 'Name: Aarush Lanjharia\nRole: CS Student @ Georgia Institute of Technology\nSpecializations: Intelligence & Cybersecurity\nPassions: IoT & Embedded Systems, 3D Printing, Software Security, Magic Performance, Paper Crafts'
+                                },
+                                'Skills.txt': {
+                                    type: 'file',
+                                    content: 'Languages: C/C++, Python, JavaScript/TypeScript, HTML/CSS, SQL\nFrameworks & Tech: ESP32/Arduino, MQTT, WebSockets, Node.js, REST APIs, Google Apps Script\nSecurity & Systems: Linux, Cryptography, Access-Control Systems, Reverse Engineering\nHardware: 3D Printing (FDM/Bambu), Microcontrollers, Sensor Integration'
+                                },
+                                'Contact.txt': {
+                                    type: 'file',
+                                    content: 'Email: alanjharia@gmail.com\nLinkedIn: https://www.linkedin.com/in/aarushl/\nGitHub: https://github.com/aarushmagic\nWebsite: https://aarushmagic.com'
+                                }
+                            }
                         }
                     }
                 }
@@ -95,150 +163,792 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let fileSystem = buildFileSystem();
-    let currentDirectory = fileSystem['/']; // Start at root
-    let currentPath = '/';
+    let currentPathArray = ['Users', 'Aarush'];
 
-    function printToTerminal(text, className = 'terminal-output') {
+    function getCurrentPathString() {
+        return currentPathArray.length === 0 ? 'C:\\' : 'C:\\' + currentPathArray.join('\\');
+    }
+
+    function updatePrompt() {
+        if (terminalPrompt) {
+            terminalPrompt.textContent = getCurrentPathString() + '>';
+        }
+    }
+
+    function getNodeByPath(pathParts) {
+        let node = fileSystem;
+        for (const part of pathParts) {
+            if (node && node.contents && node.contents[part]) {
+                node = node.contents[part];
+            } else {
+                return null;
+            }
+        }
+        return node;
+    }
+
+    function getCurrentDirectory() {
+        return getNodeByPath(currentPathArray) || fileSystem;
+    }
+
+    function printToTerminal(text, className = 'terminal-line') {
         const outputLine = document.createElement('div');
         outputLine.className = className;
         outputLine.textContent = text;
         terminalOutput.appendChild(outputLine);
-        terminalOutput.scrollTop = terminalOutput.scrollHeight; // Scroll to bottom
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        const terminalContent = document.getElementById('terminal-content');
+        if (terminalContent) {
+            terminalContent.scrollTop = terminalContent.scrollHeight;
+        }
     }
 
-    function executeCommand(command) {
-        // ... (rest of your executeCommand function - keep all of it) ...
-        const parts = command.trim().split(/\s+/);
-        const baseCommand = parts[0];
+    function initTerminalBanner() {
+        if (!terminalInitialized) {
+            terminalInitialized = true;
+            printToTerminal('Portfolio OS [Version 2026.1.0]\n(c) Aarush Lanjharia. All rights reserved.\n\nWelcome to Aarush\'s Terminal! Type \'help\' for commands or \'projects\' to view projects.\n', 'terminal-banner');
+            updatePrompt();
+        }
+    }
+
+    initTerminalBanner();
+
+    function executeCommand(rawCommand) {
+        const command = rawCommand.trim();
+        if (!command) return;
+
+        commandHistory.push(command);
+        historyIndex = -1;
+
+        const parts = command.split(/\s+/);
+        const baseCommand = parts[0].toLowerCase();
         const args = parts.slice(1);
+
         switch (baseCommand) {
             case 'help':
-                printToTerminal('Available commands:\nhelp: Bring up the help menu\nclear: Clear the terminal screen\necho: Write arguments to the standard output\ndate: Get current date and time\nwhoami: Display information about Aarush\nls: List directory contents\ncd [dir]: Change working directory\npwd: Return working directory\nrm files: Remove files/directories\nrestart: Restart the page\nshutdown: Close all related pages\nfullscreen: Full screen the window\nopenurl [url]: Open a url in window (Note: not all urls may open)');
+            case '?':
+            case 'man':
+                if (args[0]) {
+                    const topic = args[0].toLowerCase();
+                    if (['dir', 'ls'].includes(topic)) {
+                        printToTerminal('dir / ls: List files and subdirectories in the current folder.');
+                    } else if (['cd'].includes(topic)) {
+                        printToTerminal('cd <path>: Change current working directory. Examples: "cd Projects", "cd ..", "cd \\"');
+                    } else if (['type', 'cat'].includes(topic)) {
+                        printToTerminal('type <file>: Display the contents of a file.');
+                    } else if (['start', 'open'].includes(topic)) {
+                        printToTerminal('start <target>: Launch an app or website. Options: lamp, bambu, rsa, sundial, font, photos, magic, resume, edge, github, linkedin, mail, awards, or any URL.');
+                    } else if (['color', 'theme'].includes(topic)) {
+                        printToTerminal('color <theme>: Change terminal visual style. Themes: cmd, powershell, matrix, retro, cyberpunk, light, default.');
+                    } else {
+                        printToTerminal(`Help available for: dir, cd, type, start, color, projects, whoami, skills, calc, ping, ipconfig.`);
+                    }
+                    break;
+                }
+                printToTerminal(`
+======================= TERMINAL COMMANDS =======================
+
+ NAVIGATION & FILES:
+   dir / ls          List directory contents with Windows details
+   cd <dir>          Change directory (e.g. cd Projects, cd .., cd \\)
+   pwd               Print current working directory path
+   tree              Display visual tree of files and directories
+   type / cat <file> Display contents of a text or project file
+
+ PORTFOLIO & LAUNCHERS:
+   projects          List all interactive projects and descriptions
+   skills            View technical skills & domain expertise
+   awards            Display honors and awards
+   whoami            Learn more about Aarush Lanjharia
+   contact           Show contact methods (Email, LinkedIn, GitHub)
+   resume            Open resume preview
+   start <app/url>   Launch any project, app, or website:
+                     [lamp, bambu, rsa, sundial, font, photos, magic,
+                      resume, edge, github, linkedin, mail, <url>]
+
+ SYSTEM & UTILITIES:
+   cls / clear       Clear the terminal screen
+   systeminfo        Display Windows OS & system overview (neofetch)
+   ipconfig          Display IP address and network configuration
+   ping <host>       Simulate network ping to a remote host
+   curl <url>        Simulate HTTP fetch from a web address
+   calc <expr>       Evaluate math expression (e.g. calc 2^10 + 24)
+   color <theme>     Change theme (cmd, powershell, matrix, retro, cyberpunk, light)
+   matrix            Toggle matrix digital rain animation
+   history           List previously entered command history
+   echo <text>       Display text (e.g. echo %USERNAME%)
+   date / time       Display current system date and time
+   fullscreen        Toggle fullscreen mode
+   restart           Reload the operating system
+   shutdown          Close all opened tabs and shutdown
+   exit / quit       Close the terminal window
+
+Type 'help <command>' for specific info, or run any command above!`);
                 break;
+
             case 'clear':
+            case 'cls':
                 terminalOutput.innerHTML = '';
+                if (matrixInterval) {
+                    clearInterval(matrixInterval);
+                    matrixInterval = null;
+                }
                 break;
-            case 'echo':
-                printToTerminal(args.join(' '));
+
+            case 'dir':
+            case 'ls':
+            case 'get-childitem':
+            case 'gci':
+                const currDir = getCurrentDirectory();
+                if (!currDir || currDir.type !== 'dir') {
+                    printToTerminal('Error reading directory.');
+                    return;
+                }
+                const dateStr = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+                const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                let totalFiles = 0;
+                let totalBytes = 0;
+                let totalDirs = 2; // . and ..
+                let dirLines = [];
+                dirLines.push(` Volume in drive C has no label.`);
+                dirLines.push(` Volume Serial Number is 4B8A-7C12`);
+                dirLines.push(``);
+                dirLines.push(` Directory of ${getCurrentPathString()}`);
+                dirLines.push(``);
+                dirLines.push(`${dateStr}  ${timeStr}    <DIR>          .`);
+                dirLines.push(`${dateStr}  ${timeStr}    <DIR>          ..`);
+
+                for (const name in currDir.contents) {
+                    const item = currDir.contents[name];
+                    if (item.type === 'dir') {
+                        totalDirs++;
+                        dirLines.push(`${dateStr}  ${timeStr}    <DIR>          ${name}`);
+                    } else {
+                        totalFiles++;
+                        const size = item.content ? item.content.length * 14 : 1024;
+                        totalBytes += size;
+                        const formattedSize = size.toLocaleString().padStart(14, ' ');
+                        dirLines.push(`${dateStr}  ${timeStr}    ${formattedSize} ${name}`);
+                    }
+                }
+                dirLines.push(`               ${totalFiles} File(s)    ${totalBytes.toLocaleString()} bytes`);
+                dirLines.push(`               ${totalDirs} Dir(s)   512,842,915,840 bytes free`);
+                printToTerminal(dirLines.join('\n'));
                 break;
-            case 'date':
-                printToTerminal(new Date().toLocaleString());
+
+            case 'cd':
+            case 'chdir':
+            case 'set-location':
+                if (!args[0] || args[0] === '~') {
+                    currentPathArray = ['Users', 'Aarush'];
+                    updatePrompt();
+                    break;
+                }
+                const targetPath = args[0].replace(/\\/g, '/');
+                if (targetPath === '/' || targetPath === '\\' || targetPath.toUpperCase() === 'C:' || targetPath.toUpperCase() === 'C:/') {
+                    currentPathArray = [];
+                    updatePrompt();
+                    break;
+                }
+                const segments = targetPath.split('/').filter(s => s.length > 0);
+                let tempArray = [...currentPathArray];
+                let error = false;
+                for (const seg of segments) {
+                    if (seg === '.') {
+                        continue;
+                    } else if (seg === '..') {
+                        if (tempArray.length > 0) {
+                            tempArray.pop();
+                        }
+                    } else {
+                        const curr = getNodeByPath(tempArray);
+                        let foundKey = null;
+                        if (curr && curr.contents) {
+                            for (const k in curr.contents) {
+                                if (k.toLowerCase() === seg.toLowerCase() && curr.contents[k].type === 'dir') {
+                                    foundKey = k;
+                                    break;
+                                }
+                            }
+                        }
+                        if (foundKey) {
+                            tempArray.push(foundKey);
+                        } else {
+                            printToTerminal(`The system cannot find the path specified: ${args[0]}`);
+                            error = true;
+                            break;
+                        }
+                    }
+                }
+                if (!error) {
+                    currentPathArray = tempArray;
+                    updatePrompt();
+                }
                 break;
-            case 'whoami':
-                printToTerminal("My name is Aarush Lanjharia and I am a Computer Science student at the Georgia Institute of technology with threads in intelligence and cybersecurity!\nAs my side hobbies, I love to 3D print, do magic tricks and make paper crafts!")
+
+            case 'pwd':
+            case 'get-location':
+            case 'gl':
+                printToTerminal(getCurrentPathString());
                 break;
+
+            case 'type':
+            case 'cat':
+            case 'view':
+                if (!args[0]) {
+                    printToTerminal('The syntax of the command is incorrect. Usage: type <filename>');
+                    return;
+                }
+                const fileName = args.join(' ');
+                const currDirNode = getCurrentDirectory();
+                let foundFile = null;
+                if (currDirNode && currDirNode.contents) {
+                    if (currDirNode.contents[fileName]) {
+                        foundFile = currDirNode.contents[fileName];
+                    } else {
+                        for (const k in currDirNode.contents) {
+                            if (k.toLowerCase() === fileName.toLowerCase()) {
+                                foundFile = currDirNode.contents[k];
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (foundFile) {
+                    if (foundFile.type === 'dir') {
+                        printToTerminal(`Access is denied. '${fileName}' is a directory.`);
+                    } else {
+                        printToTerminal(foundFile.content || foundFile.description || `File: ${fileName}`);
+                    }
+                } else {
+                    printToTerminal(`The system cannot find the file specified: ${fileName}`);
+                }
+                break;
+
+            case 'tree':
+                function renderTree(node, prefix = '') {
+                    let lines = [];
+                    if (!node || !node.contents) return lines;
+                    const keys = Object.keys(node.contents);
+                    keys.forEach((key, idx) => {
+                        const isLast = idx === keys.length - 1;
+                        const item = node.contents[key];
+                        const branch = isLast ? '└───' : '├───';
+                        lines.push(`${prefix}${branch}${key}`);
+                        if (item.type === 'dir') {
+                            const subPrefix = prefix + (isLast ? '    ' : '│   ');
+                            lines.push(...renderTree(item, subPrefix));
+                        }
+                    });
+                    return lines;
+                }
+                let treeLines = [`Folder PATH listing for volume OS`, `${getCurrentPathString()}`];
+                treeLines.push(...renderTree(getCurrentDirectory()));
+                printToTerminal(treeLines.join('\n'));
+                break;
+
+            case 'projects':
+                printToTerminal(`
+AARUSH LANJHARIA - FEATURED PROJECTS
+----------------------------------------------------------------------------------
+[1] Linked Lamp: Open-Source IoT Device (Feb 2026 – Apr 2026)
+    • Wi-Fi friendship lamp with ESP32 non-blocking C++ firmware & MQTT pipeline.
+    • Companion PWA for Wi-Fi provisioning & color sync without app install.
+    • Launch: type "start lamp"  |  Web: https://linkedlamp.com
+
+[2] BambuControl - 3D Printer Security System (Dec 2025 – Feb 2026)
+    • Georgia Tech Martinson Honors Program makerspace access control.
+    • Python MQTT daemon on local server + Google Apps Script with Levenshtein fuzzy matching.
+    • Launch: type "start bambu" |  GitHub: https://github.com/aarushmagic/BambuControl
+
+[3] RSA Encryption Simulator
+    • Interactive visualization of RSA prime selection, key generation & ciphering.
+    • Launch: type "start rsa"   |  Web: https://rsa.aarushmagic.com/preview
+
+[4] Sundial Maker
+    • Custom 3D printable sundial generator with latitude/longitude calibration.
+    • Launch: type "start sundial" | Web: https://sundial.aarushmagic.com/make/two
+
+[5] Font Maker
+    • Generates true vector fonts from custom handwritten character glyphs.
+    • Launch: type "start font"  |  Web: https://fonts.aarushmagic.com
+
+[6] Photo Carousel
+    • Curated photo collection and portfolio showcase.
+    • Launch: type "start photos"|  Web: https://photos.aarushmagic.com
+
+[7] Aarush Magic
+    • Magic performances, sleight-of-hand tricks, and paper craftsmanship.
+    • Launch: type "start magic" |  Web: https://aarushmagic.com
+----------------------------------------------------------------------------------
+Hint: Type "start <name>" to launch any project!`);
+                break;
+
+            case 'start':
+            case 'open':
+                if (!args[0]) {
+                    printToTerminal('Usage: start <app | project | url>\nAvailable: lamp, bambu, rsa, sundial, font, photos, magic, resume, edge, github, linkedin, mail, awards');
+                    return;
+                }
+                const target = args[0].toLowerCase();
+                if (['lamp', 'linkedlamp', 'linked lamp', 'friendshiplamp'].includes(target)) {
+                    document.getElementById("generic-iframe").src = "https://linkedlamp.com";
+                    document.getElementById("generic-window-title").innerHTML = "Linked Lamp: Open-Source IoT Device";
+                    const win = document.getElementById("generic-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Launched Linked Lamp in window.');
+                } else if (['bambu', 'bambucontrol', '3dprinter', 'printer'].includes(target)) {
+                    openNewTab("https://github.com/aarushmagic/BambuControl");
+                    printToTerminal('Opened BambuControl repository in new tab.');
+                } else if (['rsa', 'encryption'].includes(target)) {
+                    document.getElementById("generic-iframe").src = "https://rsa.aarushmagic.com/preview";
+                    document.getElementById("generic-window-title").innerHTML = "RSA Encryption";
+                    const win = document.getElementById("generic-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Launched RSA Encryption preview.');
+                } else if (['sundial', 'sundialmaker'].includes(target)) {
+                    document.getElementById("generic-iframe").src = "https://sundial.aarushmagic.com/make/two";
+                    document.getElementById("generic-window-title").innerHTML = "Sundial Maker";
+                    const win = document.getElementById("generic-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Launched Sundial Maker.');
+                } else if (['font', 'fontmaker', 'fonts'].includes(target)) {
+                    document.getElementById("generic-iframe").src = "https://fonts.aarushmagic.com";
+                    document.getElementById("generic-window-title").innerHTML = "Font Maker";
+                    const win = document.getElementById("generic-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Launched Font Maker.');
+                } else if (['photos', 'photo', 'carousel'].includes(target)) {
+                    document.getElementById("generic-iframe").src = "https://photos.aarushmagic.com";
+                    document.getElementById("generic-window-title").innerHTML = "Aarush's Photos";
+                    const win = document.getElementById("generic-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Launched Photos.');
+                } else if (['magic', 'aarushmagic'].includes(target)) {
+                    openNewTab("https://aarushmagic.com");
+                    printToTerminal('Opened Aarush Magic in new tab.');
+                } else if (['resume'].includes(target)) {
+                    document.getElementById("resumeIframe").src = "files/resume.pdf";
+                    const win = document.getElementById("resume-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Opened Resume viewer.');
+                } else if (['edge', 'bing', 'browser'].includes(target)) {
+                    const win = document.getElementById("bing-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Opened Edge browser window.');
+                } else if (['github'].includes(target)) {
+                    openNewTab("https://github.com/aarushmagic/");
+                    printToTerminal('Opened GitHub profile in new tab.');
+                } else if (['linkedin'].includes(target)) {
+                    openNewTab("https://www.linkedin.com/in/aarushl/");
+                    printToTerminal('Opened LinkedIn profile in new tab.');
+                } else if (['mail', 'email'].includes(target)) {
+                    openNewTab("mailto:alanjharia@gmail.com");
+                    printToTerminal('Opened email client.');
+                } else if (['awards'].includes(target)) {
+                    const win = document.getElementById("awards-folder");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal('Opened Awards folder.');
+                } else if (target.startsWith('http://') || target.startsWith('https://')) {
+                    document.getElementById("generic-iframe").src = args[0];
+                    document.getElementById("generic-window-title").innerHTML = args[0];
+                    const win = document.getElementById("generic-window");
+                    win.style.display = 'flex';
+                    win.style.zIndex = currentZIndex++;
+                    printToTerminal(`Opened ${args[0]} in window.`);
+                } else {
+                    printToTerminal(`'${args[0]}' is not recognized as a launch target. Type 'projects' for a list of targets.`);
+                }
+                break;
+
             case 'openurl':
-                let urlToOpen = args[0]
-                if (urlToOpen.substring(0, 7) != "http://" && urlToOpen.substring(0, 8) != "https://") {
+                let urlToOpen = args[0];
+                if (!urlToOpen) {
+                    printToTerminal('Usage: openurl <url>');
+                    return;
+                }
+                if (urlToOpen.substring(0, 7) !== "http://" && urlToOpen.substring(0, 8) !== "https://") {
                     urlToOpen = "https://" + urlToOpen;
                 }
-                printToTerminal(urlToOpen + " opened in new window")
+                printToTerminal(urlToOpen + " opened in window");
                 document.getElementById("generic-iframe").src = urlToOpen;
-                document.getElementById("generic-window-title").innerHTML = `<i class="fa-solid fa-terminal" class = "genericTerminal" style></i>`
+                document.getElementById("generic-window-title").innerHTML = `<i class="fa-solid fa-terminal" style="margin-right: 6px;"></i> ${urlToOpen}`;
                 const windowElement = document.getElementById("generic-window");
                 windowElement.style.display = 'flex';
                 windowElement.style.zIndex = currentZIndex++;
                 break;
-            case 'ls':
-                let output = '';
-                for (const itemName in currentDirectory.contents) {
-                    output += itemName + (currentDirectory.contents[itemName].type === 'dir' ? '/' : '') + '\n';
-                }
-                printToTerminal(output || ' '); // Print space if directory empty to avoid no output
-                break;
-            case 'cd':
-                if (!args[0]) {
-                    currentDirectory = fileSystem['/'];
-                    currentPath = '/';
-                    break;
-                }
-                const targetDirName = args[0];
-                if (args[0] == '..') {
-                    if (currentPath !== '/') {
-                        const pathParts = currentPath.split('/').filter(part => part);
-                        pathParts.pop();
-                        currentPath = '/' + pathParts.join('/');
-                        if (currentPath === '/') currentDirectory = fileSystem['/'];
-                        else {
-                            let tempDir = fileSystem['/'];
-                            for (const part of pathParts) {
-                                if (tempDir.contents[part] && tempDir.contents[part].type === 'dir') {
-                                    tempDir = tempDir.contents[part];
-                                } else {
-                                    printToTerminal(`cd: no such file or directory: ${args[0]}`);
-                                    return;
-                                }
-                            }
-                            currentDirectory = tempDir;
-                        }
 
-                    }
-                } else if (currentDirectory.contents[targetDirName] && currentDirectory.contents[targetDirName].type === 'dir') {
-                    currentDirectory = currentDirectory.contents[targetDirName];
-                    currentPath += (currentPath === '/' ? '' : '/') + targetDirName;
-                } else if (currentDirectory.contents[targetDirName] && currentDirectory.contents[targetDirName].type === 'file') {
-                    printToTerminal(`cd functionality only supported for directories. ${args[0]} is a file`);
-                } else {
-                    printToTerminal(`cd: no such file or directory: ${args[0]}`);
-                }
-                document.getElementsByClassName("terminal-prompt")[0].innerHTML = "C:" + currentPath + ">"
+            case 'whoami':
+                printToTerminal(`
+Aarush Lanjharia
+=============================================================
+Computer Science Student @ Georgia Institute of Technology
+Concentration: Intelligence & Cybersecurity Threads
+
+Background & Passions:
+I build embedded hardware projects, IoT security tools, and interactive software.
+When I am not coding, I love doing sleight-of-hand magic tricks, 3D printing,
+and crafting origami and paper mechanics!
+
+Website: https://aarushmagic.com
+Email:   alanjharia@gmail.com
+=============================================================`);
                 break;
-            case 'pwd':
-                printToTerminal(currentPath);
+
+            case 'skills':
+                printToTerminal(`
+TECHNICAL SKILLS & EXPERTISE
+-------------------------------------------------------------
+• Programming Languages:
+    C/C++ (Embedded / ESP32, Firmware, OOP)
+    Python (Automation, Daemons, MQTT, Scripting)
+    JavaScript / TypeScript (ES6+, DOM, Web APIs)
+    HTML5 & CSS3 (Vanilla CSS, Modern Responsive UI)
+    SQL & Relational Databases
+
+• Systems & Protocols:
+    IoT Architecture, MQTT, WebSockets, REST APIs
+    ESP32 / Microcontrollers, Non-blocking Async firmware
+    Over-The-Air (OTA) firmware update pipelines
+    Access-Control Security & Levenshtein string matching
+
+• Academic Background:
+    Georgia Institute of Technology
+    Computer Science (Threads: Intelligence & Cybersecurity)
+-------------------------------------------------------------`);
                 break;
-            case 'rm':
+
+            case 'awards':
+                printToTerminal(`
+HONORS & AWARDS
+-------------------------------------------------------------
+[2026] Innovation in Honors Award
+       Georgia Tech John H. Martinson Honors Program
+       Awarded for the BambuControl 3D printer access-control system.
+
+[2023] Tom Morley Award in Multivariable Calculus
+       Georgia Tech School of Mathematics
+       Excellence and highest achievement in Multivariable Calculus.
+
+[2022] Tom Morley Award in Linear Algebra
+       Georgia Tech School of Mathematics
+       Excellence and highest achievement in Linear Algebra.
+-------------------------------------------------------------`);
+                break;
+
+            case 'contact':
+                printToTerminal(`
+CONTACT INFORMATION
+-------------------------------------------------------------
+• Email:    alanjharia@gmail.com  (Type "start mail" to compose)
+• LinkedIn: https://linkedin.com/in/aarushl/ (Type "start linkedin")
+• GitHub:   https://github.com/aarushmagic (Type "start github")
+• Website:  https://aarushmagic.com (Type "start magic")
+-------------------------------------------------------------`);
+                break;
+
+            case 'resume':
+                document.getElementById("resumeIframe").src = "files/resume.pdf";
+                const resumeWin = document.getElementById("resume-window");
+                resumeWin.style.display = 'flex';
+                resumeWin.style.zIndex = currentZIndex++;
+                printToTerminal('Opened Resume viewer.');
+                break;
+
+            case 'systeminfo':
+            case 'neofetch':
+            case 'fastfetch':
+            case 'ver':
+            case 'version':
+                const sysBanner = `
+  ################  ################     OS: Windows 11 Pro x64 (Portfolio Edition)
+  ################  ################     Host: Aarush Lanjharia's Interactive Desktop
+  ################  ################     Kernel: WebOS 2.6.0 (Chromium DOM)
+  ################  ################     Uptime: ${Math.floor((performance.now() / 60000))} minutes
+                                         Shell: Windows Terminal / PowerShell 7.4
+  ################  ################     Resolution: ${window.innerWidth}x${window.innerHeight}
+  ################  ################     Theme: Modern Acrylic
+  ################  ################     CPU: GT-CS Intelligence & Cyber Core (v2026)
+  ################  ################     Memory: 64 MB / 1024 MB (JavaScript Heap)
+                                         Status: System operational & online
+                                         User: Aarush Lanjharia (Georgia Tech CS)
+`;
+                printToTerminal(sysBanner);
+                break;
+
+            case 'ipconfig':
+            case 'ifconfig':
+                const ipText = document.getElementById('wifi-tooltip')?.textContent?.replace('WiFi: ', '') || '192.168.1.142';
+                printToTerminal(`
+Windows IP Configuration
+
+Wireless LAN adapter Wi-Fi:
+   Connection-specific DNS Suffix  . : gatech.edu
+   Link-local IPv6 Address . . . . . : fe80::d912:87ef:4411:b9a2%14
+   IPv4 Address. . . . . . . . . . . : ${ipText}
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 192.168.1.1
+   Status  . . . . . . . . . . . . . : Operational (Connected)
+`);
+                break;
+
+            case 'ping':
+                const host = args[0] || 'gatech.edu';
+                printToTerminal(`Pinging ${host} [128.61.1.1] with 32 bytes of data:`);
+                setTimeout(() => {
+                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=8ms TTL=118`);
+                }, 120);
+                setTimeout(() => {
+                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=9ms TTL=118`);
+                }, 240);
+                setTimeout(() => {
+                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=7ms TTL=118`);
+                }, 360);
+                setTimeout(() => {
+                    printToTerminal(`Reply from 128.61.1.1: bytes=32 time=8ms TTL=118\n\nPing statistics for ${host}:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\nApproximate round trip times in milli-seconds:\n    Minimum = 7ms, Maximum = 9ms, Average = 8ms`);
+                }, 480);
+                break;
+
+            case 'curl':
+            case 'fetch':
                 if (!args[0]) {
-                    printToTerminal('rm: missing operand');
+                    printToTerminal('Usage: curl <url>');
                     return;
                 }
-                let target = "";
-                for (let i = 0; i < args.length; i++) {
-                    target += args[i] + " "
+                const fetchUrl = args[0];
+                printToTerminal(`Connecting to ${fetchUrl}...`);
+                setTimeout(() => {
+                    printToTerminal(`HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\nServer: Cloudflare\n\n<!DOCTYPE html><html><head><title>${fetchUrl}</title></head><body>Success 200 OK</body></html>`);
+                }, 300);
+                break;
+
+            case 'calc':
+            case 'eval':
+                if (!args[0]) {
+                    printToTerminal('Usage: calc <expression> (e.g. calc 25 * 4 + 10, calc Math.sqrt(256))');
+                    return;
                 }
-                target = target.trim()
-                if (target in currentDirectory.contents) {
-                    const element = document.getElementById(currentDirectory.contents[target].elementId);
-                    if (element) {
-                        element.remove();
-                    }
-                    delete currentDirectory.contents[target];
-                    printToTerminal(`Removed ${target}`);
+                try {
+                    const expr = args.join(' ').replace(/\^/g, '**');
+                    const sanitized = expr.replace(/[^0-9+\-*/().,% Math.PIEsincotaqrlogbx]/g, '');
+                    const result = Function('"use strict"; return (' + sanitized + ')')();
+                    printToTerminal(`Result: ${result}`);
+                } catch (e) {
+                    printToTerminal(`Math error: ${e.message}`);
+                }
+                break;
+
+            case 'color':
+            case 'theme':
+                if (!args[0]) {
+                    printToTerminal('Available themes: cmd, powershell, matrix, retro, cyberpunk, light, default\nUsage: color <theme>');
+                    return;
+                }
+                const chosenTheme = args[0].toLowerCase();
+                terminalWindow.classList.remove('theme-cmd', 'theme-powershell', 'theme-matrix', 'theme-retro', 'theme-cyberpunk', 'theme-light');
+                if (['powershell', 'ps', 'blue'].includes(chosenTheme)) {
+                    terminalWindow.classList.add('theme-powershell');
+                    if (terminalTabTitle) terminalTabTitle.textContent = 'PowerShell';
+                    printToTerminal('Switched to PowerShell theme.');
+                } else if (['matrix', 'hacker', 'green'].includes(chosenTheme)) {
+                    terminalWindow.classList.add('theme-matrix');
+                    if (terminalTabTitle) terminalTabTitle.textContent = 'Matrix Terminal';
+                    printToTerminal('Matrix theme active. Wake up, Neo...');
+                } else if (['retro', 'amber', 'orange'].includes(chosenTheme)) {
+                    terminalWindow.classList.add('theme-retro');
+                    if (terminalTabTitle) terminalTabTitle.textContent = 'Amber CRT';
+                    printToTerminal('Switched to Amber CRT theme.');
+                } else if (['cyberpunk', 'neon', 'synthwave'].includes(chosenTheme)) {
+                    terminalWindow.classList.add('theme-cyberpunk');
+                    if (terminalTabTitle) terminalTabTitle.textContent = 'Cyberpunk CLI';
+                    printToTerminal('Switched to Cyberpunk theme.');
+                } else if (['light', 'white'].includes(chosenTheme)) {
+                    terminalWindow.classList.add('theme-light');
+                    if (terminalTabTitle) terminalTabTitle.textContent = 'Command Prompt';
+                    printToTerminal('Switched to Light theme.');
+                } else if (['cmd', 'default', 'dark'].includes(chosenTheme)) {
+                    if (terminalTabTitle) terminalTabTitle.textContent = 'Command Prompt';
+                    printToTerminal('Switched to default Command Prompt theme.');
                 } else {
-                    printToTerminal(`rm: cannot remove '${target}': No such file or directory`);
+                    printToTerminal(`Unknown theme '${args[0]}'. Choose from: cmd, powershell, matrix, retro, cyberpunk, light.`);
                 }
                 break;
-            case 'restart':
-                location.reload()
+
+            case 'matrix':
+                if (matrixInterval) {
+                    clearInterval(matrixInterval);
+                    matrixInterval = null;
+                    printToTerminal('Matrix stream stopped.');
+                } else {
+                    printToTerminal('Initializing Matrix digital rain (type "matrix" or "cls" to stop)...');
+                    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ';
+                    let count = 0;
+                    matrixInterval = setInterval(() => {
+                        if (count++ > 25) {
+                            clearInterval(matrixInterval);
+                            matrixInterval = null;
+                            return;
+                        }
+                        let line = '';
+                        for (let j = 0; j < 40; j++) {
+                            line += chars[Math.floor(Math.random() * chars.length)] + ' ';
+                        }
+                        printToTerminal(line, 'terminal-text-green');
+                    }, 80);
+                }
                 break;
+
+            case 'history':
+                if (commandHistory.length === 0) {
+                    printToTerminal('No command history.');
+                } else {
+                    let historyLines = commandHistory.map((cmd, i) => `  ${(i + 1).toString().padStart(3, ' ')}  ${cmd}`);
+                    printToTerminal('Command History:\n' + historyLines.join('\n'));
+                }
+                break;
+
+            case 'echo':
+                let echoStr = args.join(' ');
+                echoStr = echoStr.replace(/%USERNAME%/gi, 'Aarush')
+                                 .replace(/%USERPROFILE%/gi, 'C:\\Users\\Aarush')
+                                 .replace(/%OS%/gi, 'Windows_NT');
+                printToTerminal(echoStr);
+                break;
+
+            case 'date':
+                printToTerminal(new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
+                break;
+
+            case 'time':
+                printToTerminal(new Date().toLocaleTimeString());
+                break;
+
+            case 'exit':
+            case 'quit':
+                terminalWindow.style.display = 'none';
+                break;
+
+            case 'restart':
+            case 'reboot':
+                location.reload();
+                break;
+
             case 'shutdown':
                 for (const tab of openedTabs) {
-                    if (!tab.closed) { // Check if already closed
+                    if (!tab.closed) {
                         tab.close();
                     }
                 }
-                openedTabs = []; // Clear the array
-
+                openedTabs = [];
                 window.location.replace('about:blank');
                 break;
+
             case 'fullscreen':
                 if (document.fullscreenEnabled) {
                     document.documentElement.requestFullscreen();
                 }
                 break;
+
             default:
-                printToTerminal(`Command not recognized: ${baseCommand}`);
+                printToTerminal(`'${baseCommand}' is not recognized as an internal or external command,\noperable program or batch file. Type 'help' for available commands.`);
         }
     }
 
+    const allKnownCommands = [
+        'help', 'dir', 'ls', 'cd', 'pwd', 'tree', 'type', 'cat', 'projects',
+        'skills', 'awards', 'whoami', 'contact', 'resume', 'start', 'open',
+        'cls', 'clear', 'systeminfo', 'neofetch', 'ver', 'ipconfig', 'ping',
+        'curl', 'calc', 'color', 'theme', 'matrix', 'history', 'echo',
+        'date', 'time', 'fullscreen', 'restart', 'shutdown', 'exit', 'quit'
+    ];
+
     terminalInput.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
-            event.preventDefault(); // Prevent default newline in input
+            event.preventDefault();
             const command = terminalInput.value;
-            printToTerminal(`C:${currentPath}> ${command}`, 'terminal-output'); // Print user command
+            printToTerminal(`${getCurrentPathString()}> ${command}`, 'terminal-line');
             executeCommand(command);
-            terminalInput.value = ''; // Clear input
+            terminalInput.value = '';
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            const terminalContent = document.getElementById('terminal-content');
+            if (terminalContent) {
+                terminalContent.scrollTop = terminalContent.scrollHeight;
+            }
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (commandHistory.length > 0) {
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                }
+                terminalInput.value = commandHistory[commandHistory.length - 1 - historyIndex];
+            }
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (historyIndex > 0) {
+                historyIndex--;
+                terminalInput.value = commandHistory[commandHistory.length - 1 - historyIndex];
+            } else if (historyIndex === 0) {
+                historyIndex = -1;
+                terminalInput.value = '';
+            }
+        } else if (event.key === 'Tab') {
+            event.preventDefault();
+            const val = terminalInput.value;
+            const parts = val.split(/\s+/);
+            if (parts.length === 1 && parts[0].length > 0) {
+                const match = allKnownCommands.find(c => c.startsWith(parts[0].toLowerCase()));
+                if (match) {
+                    terminalInput.value = match + ' ';
+                }
+            } else if (parts.length > 1) {
+                const prefix = parts[parts.length - 1].toLowerCase();
+                const currDir = getCurrentDirectory();
+                if (currDir && currDir.contents) {
+                    const entries = Object.keys(currDir.contents);
+                    const match = entries.find(e => e.toLowerCase().startsWith(prefix));
+                    if (match) {
+                        parts[parts.length - 1] = match;
+                        terminalInput.value = parts.join(' ');
+                    }
+                }
+            }
         }
     });
+
+    const terminalContentBox = document.getElementById('terminal-content');
+    if (terminalContentBox) {
+        terminalContentBox.addEventListener('click', () => {
+            terminalInput.focus();
+        });
+    }
+
+    if (terminalMaximize) {
+        terminalMaximize.addEventListener('click', () => {
+            terminalWindow.classList.toggle('maximized');
+            const icon = terminalMaximize.querySelector('i');
+            if (terminalWindow.classList.contains('maximized')) {
+                icon.className = 'fa-regular fa-clone';
+                terminalMaximize.title = 'Restore Down';
+            } else {
+                icon.className = 'far fa-square';
+                terminalMaximize.title = 'Maximize';
+            }
+        });
+    }
+
+    if (terminalMinimize) {
+        terminalMinimize.addEventListener('click', () => {
+            terminalWindow.style.display = 'none';
+        });
+    }
 
     // --- Window Dragging ... (rest of your JavaScript - keep all of it) ...
     let isDragging = false;
@@ -383,6 +1093,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         document.getElementById("resumeIframe").src = "files/resume.pdf";  
                         windowElement.style.display = 'flex';
                         windowElement.style.zIndex = currentZIndex++;
+                    } else if (windowId === 'terminal-window') {
+                        windowElement.style.display = 'flex';
+                        windowElement.style.zIndex = currentZIndex++;
+                        initTerminalBanner();
+                        setTimeout(() => terminalInput.focus(), 50);
                     } else {
                         windowElement.style.display = 'flex';
                         windowElement.style.zIndex = currentZIndex++;
@@ -403,6 +1118,9 @@ document.addEventListener('DOMContentLoaded', () => {
         awardsList[i].addEventListener('mouseenter', () => {
             let eachid = awardsList[i].dataset.name;
             imgToOpen = document.getElementById("img-iframe")
+            imgToOpen.onerror = () => {
+                document.getElementById("img-window").style.display = 'none';
+            };
             imgToOpen.src = "awards/" + eachid + ".png"
             windowElement = document.getElementById("img-window")
             windowElement.style.display = 'flex';
@@ -448,6 +1166,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const windowElement = document.getElementById("generic-window");
         windowElement.style.display = 'flex';
         windowElement.style.zIndex = currentZIndex++;
+    })
+    document.getElementById("lampButton").addEventListener('click', () => {
+        iframeToOpen = document.getElementById("generic-iframe")
+        document.getElementById("generic-iframe").src = "https://linkedlamp.com"
+        document.getElementById("generic-window-title").innerHTML = "Linked Lamp: Open-Source IoT Device"
+        const windowElement = document.getElementById("generic-window");
+        windowElement.style.display = 'flex';
+        windowElement.style.zIndex = currentZIndex++;
+    })
+    document.getElementById("bambuButton").addEventListener('click', () => {
+        openNewTab("https://github.com/aarushmagic/BambuControl")
     })
 
     // --- Close Button Handlers ... (rest of your JavaScript - keep all of it) ...
@@ -633,6 +1362,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 const windowElement = document.getElementById("generic-window");
                 windowElement.style.display = 'flex';
                 windowElement.style.zIndex = currentZIndex++;
+                foundMatch = true;
+            }
+
+            if (["lamp", "linked lamp", "linkedlamp", "iot", "friendship lamp"].some(k => searchTerm.includes(k) || k.includes(searchTerm))) {
+                iframeToOpen = document.getElementById("generic-iframe")
+                document.getElementById("generic-iframe").src = "https://linkedlamp.com"
+                document.getElementById("generic-window-title").innerHTML = "Linked Lamp: Open-Source IoT Device"
+                const windowElement = document.getElementById("generic-window");
+                windowElement.style.display = 'flex';
+                windowElement.style.zIndex = currentZIndex++;
+                foundMatch = true;
+            }
+
+            if (["bambu", "bambucontrol", "3d printer", "printer", "security"].some(k => searchTerm.includes(k) || k.includes(searchTerm))) {
+                openNewTab("https://github.com/aarushmagic/BambuControl")
                 foundMatch = true;
             }
 
