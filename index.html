@@ -1,363 +1,329 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-  <title>Aarush Lanjharia • AarushOS</title>
-  <meta name="description" content="Explore Aarush Lanjharia’s software and hardware projects and experience. Computer Science at Georgia Tech.">
-  <link rel="icon" href="files/icons/welcome.svg">
-  <link rel="preload" as="image" href="files/bloom.webp">
-  <link rel="stylesheet" href="files/desktop.css">
-  <link rel="stylesheet" href="files/apps.css">
-  <link rel="stylesheet" href="files/system.css">
-  <script defer src="files/shell.js"></script>
-  <script defer src="files/terminal.js"></script>
-  <script defer src="files/games.js"></script>
-  <script defer src="files/arcade.js"></script>
-  <script defer src="files/desktop.js"></script>
-  <script defer src="files/browser.js"></script>
-  <script defer src="files/status.js"></script>
-  <script defer src="files/system.js"></script>
-  <script defer src="files/library.js"></script>
-  <script defer src="files/utilities.js"></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NJEBR03EQJ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){ dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-NJEBR03EQJ');
-  </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aarush Lanjharia</title>
+    <meta name="description" content="Welcome to Aarush Lanjharia's portfolio page!">
+    <link rel="icon" type="image/x-icon" href="/files/favicon.ico">
+    <link defer rel="preload" data-cookiescript="accepted" data-cookiecategory="functionality"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style"
+        crossorigin="anonymous" referrerpolicy="no-referrer" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript>
+        <link defer rel="stylesheet" data-cookiescript="accepted" data-cookiecategory="functionality"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+            crossorigin="anonymous" referrerpolicy="no-referrer" />
+    </noscript>
+    <link rel="stylesheet" href="files/desktop.css" />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
 </head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NJEBR03EQJ"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-NJEBR03EQJ');
+</script>
+
 <body>
-  <script>
-    // Apply the theme before the desktop paints, including saved switch values.
-    const deviceTheme = matchMedia('(prefers-color-scheme: dark)');
-    let themeMode = 'system';
-    try {
-      const saved = localStorage.getItem('aarushOS.dark');
-      if (saved === '1') themeMode = 'dark';
-      if (saved === '0') themeMode = 'light';
-    } catch {}
-    function applyTheme() {
-      document.body.classList.toggle('dark', themeMode === 'system' ? deviceTheme.matches : themeMode === 'dark');
-    }
-    applyTheme();
-    deviceTheme.addEventListener('change', applyTheme);
-  </script>
-  <main id="desktop" aria-label="AarushOS desktop">
-    <div id="home">
-    <section id="welcome" class="window">
-      <div class="content">
-        <div class="intro">
-          <div class="bio">
-            <p class="hello">Hi, I’m <span>👋</span></p>
-            <h1>Aarush Lanjharia</h1>
-            <p class="summary">I study Computer Science at <strong>Georgia Tech</strong>. I build software, design connected devices, and perform close-up magic.</p>
-            <div class="actions">
-              <button class="btn primary" data-open="projects">View projects <i data-icon="arrow"></i></button>
-              <a class="btn" href="files/resume.pdf" target="_blank" rel="noopener" data-open="resume"><i data-icon="file"></i>Resume</a>
+    <div class="desktop">
+        <!-- Taskbar -->
+        <div class="taskbar">
+            <div class="taskbar-left">
+                <div class="start-button">
+                    <i class="fa-brands fa-windows"></i>
+                    <!-- Start Menu -->
+                    <div class="start-menu" id="start-menu">
+                        <div class="start-menu-option" id="restart-option">Restart</div>
+                        <div class="start-menu-option" id="shutdown-option">Shut Down</div>
+                        <div class="start-menu-option" id="fullscreen-option">Full Screen</div>
+                    </div>
+                </div>
+                <div class="taskbar-search">
+                    <input type="text" placeholder="Search..." id="search-input" autocomplete=“off”>
+                </div>
+                <div class="taskbar-icons">
+                    <div title="Aarush Magic" class="taskbar-icon" id="magicButton">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div title="RSA Encryption" class="taskbar-icon" id="rsaButton">
+                        <i class="fa-solid fa-fingerprint"></i>
+                    </div>
+                    <div title="Sundial Maker" class="taskbar-icon" id="sundialButton">
+                        <i class="fa-regular fa-clock"></i>
+                    </div>
+                    <div title="Font Maker" class="taskbar-icon" id="fontButton">
+                        <i class="fa-solid fa-signature"></i>
+                    </div>
+                    <div title="Photo Carousel" class="taskbar-icon" id="imageButton">
+                        <i class="fa-solid fa-images"></i>
+                    </div>
+                    <div title="Linked Lamp: Open-Source IoT Device" class="taskbar-icon" id="lampButton">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div title="BambuControl - 3D Printer Security System" class="taskbar-icon" id="bambuButton">
+                        <i class="fa-solid fa-print"></i>
+                    </div>
+                    <!-- Add more taskbar icons here -->
+                </div>
             </div>
-          </div>
-          <button id="illustration" data-open="magic" title="Pick a card…" aria-label="Try a magic trick"><img alt="" src="files/laptop.webp" fetchpriority="high"></button>
-        </div>
-        <footer>
-          <a href="https://github.com/aarushmagic/" target="_blank" rel="noopener"><img src="files/icons/github.webp" alt="">GitHub<i data-icon="external"></i></a>
-          <a href="https://www.linkedin.com/in/aarushl/" target="_blank" rel="noopener"><img src="files/icons/linkedin.webp" alt="">LinkedIn<i data-icon="external"></i></a>
-          <a href="mailto:alanjharia@gmail.com"><img src="files/icons/contact.webp" alt="">Email me<i data-icon="external"></i></a>
-        </footer>
-        <noscript>Enable JavaScript for the interactive desktop.</noscript>
-      </div>
-    </section>
 
-    <nav id="shortcuts" aria-label="Desktop shortcuts"></nav>
-    </div>
-    <section id="projects" class="window" hidden>
-      <div class="content page">
-        <h2>Projects</h2>
-        <div id="filters" aria-label="Project categories"></div>
-        <div id="project-list"></div>
-      </div>
-    </section>
-
-    <section id="experience" class="window" hidden>
-      <div class="content page">
-        <div class="feature work-banner">
-          <div><h2>Experience</h2><p>From building AI tools to teaching makers how to bring a circuit board to life.</p>
-          <button class="btn" data-open="resume">View resume <i data-icon="arrow"></i></button></div>
-          <img src="files/art/work.webp" loading="lazy" alt="">
-        </div>
-        <div class="timeline">
-        <article><h3>Artificial Intelligence Intern</h3><small>CaseDocker · Summer 2026</small><p>I built a pipeline that searches multiple feeds and drafts replies with citations. I also added duplicate detection and controls for retaining data.</p></article>
-        <article><h3>Teaching Assistant · CS 3237</h3><small>Georgia Tech · Since August 2025</small><p>I designed a mock security review board where students investigate incidents and weigh the risks for the people involved.</p></article>
-        <article><h3>Makerspace Student Assistant</h3><small>Georgia Tech Honors Program · Since January 2025</small><p>I built tools to log 3D prints and check permissions for a makerspace serving over 1,000 students.</p><button class="link" data-open="bambu">See BambuControl ↗</button></article>
-        <article><h3>Peer Tutor</h3><small>Knack · Since August 2024</small><p>I’ve spent 225+ hours tutoring students in calculus, linear algebra, discrete math, and computing.</p></article>
-        </div>
-        <h2>Outside of class</h2>
-        <div class="timeline">
-        <article><h3>Founder &amp; President · Magicians at Georgia Tech</h3><p>I started a club for student magicians. Over 30 people joined in our first two weeks.</p><button class="link" data-open="magic">Try a card trick</button></article>
-        <article><h3>Peer Instructor · The Hive Makerspace</h3><p>I teach electronics and fabrication workshops, from circuit boards to working prototypes.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section id="resume" class="window" hidden>
-      <div class="content">
-        <div class="toolbar">
-          <a class="btn" href="files/resume.pdf" rel="noopener" target="_blank">Open PDF <i data-icon="external"></i></a>
-          <a class="btn primary" href="files/resume.pdf" download="Aarush-Lanjharia-Resume.pdf">Download <i data-icon="download"></i></a>
-        </div>
-        <iframe title="Aarush Lanjharia’s resume"></iframe>
-        <div class="page" id="resume-summary" hidden>
-          <h2>Aarush Lanjharia</h2>
-          <p>B.S. in Computer Science · Georgia Tech · May 2028</p>
-          <p>Intelligence and Cybersecurity · Honors Program · 4.0 GPA</p>
-          <h3>Experience</h3>
-          <p>AI intern at CaseDocker, CS teaching assistant, makerspace assistant and peer tutor.</p>
-          <h3>Skills</h3>
-          <p>Python, Java, C/C++, JavaScript, NumPy, SciPy, Django, ESP-IDF, Git, CAD and 3D printing.</p>
-          <button data-open="experience" class="link">View experience →</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="contact" class="window" hidden>
-      <div class="content page">
-        <h2>Get in touch</h2>
-        <p>Want to talk about a project, a role, or a magic show?</p>
-        <div class="email"><a href="mailto:alanjharia@gmail.com">alanjharia@gmail.com</a><button class="btn" id="copy">Copy</button></div>
-        <div class="actions"><a class="btn primary" href="mailto:alanjharia@gmail.com">Write an email</a><button class="btn" data-open="linkedin">LinkedIn ↗</button></div>
-      </div>
-    </section>
-
-    <section id="edge" class="window" hidden>
-      <div class="content">
-        <form id="navigation">
-          <button type="button" id="back" aria-label="Back" title="Back">←</button>
-          <button type="button" id="forward" aria-label="Forward" title="Forward">→</button>
-          <button type="button" id="browser-home" aria-label="Browser home" title="Home"><img src="files/icons/home.webp" alt=""></button>
-          <input type="search" id="address" aria-label="Search Bing or enter a website" placeholder="Search or enter a website" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button aria-label="Go" title="Go"><i data-icon="search"></i></button>
-          <a id="outside" target="_blank" rel="noopener noreferrer" title="Open in a new tab" aria-label="Open in a new tab"><i data-icon="external"></i></a>
-        </form>
-        <div id="browser-body"></div>
-      </div>
-    </section>
-    <section id="terminal" class="window" hidden>
-      <div class="content" id="terminal-shell">
-        <div id="terminal-tabs">
-          <div id="sessions"></div>
-          <button id="add-session" title="New terminal tab" aria-label="New terminal tab">+</button>
-          <button id="command-help">Help</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="magic" class="window" hidden>
-      <div class="content page">
-        <nav class="switcher" aria-label="Magic tricks">
-          <button data-view="trick" aria-pressed="true">Cards</button>
-          <button data-view="numbers" aria-pressed="false">Numbers</button>
-          <button data-view="symbols" aria-pressed="false">Symbols</button>
-        </nav>
-        <div id="trick">
-        <h2>Pick a card</h2><p id="instructions" aria-live="polite"></p>
-        <div id="cards"></div>
-        <div class="toolbar"><button id="deal" class="btn">Shuffle &amp; restart</button><button data-open="perform" class="link">Aarush Magic ↗</button></div>
-        </div>
-        <div id="numbers" hidden></div>
-        <div id="symbols" hidden></div>
-      </div>
-    </section>
-    <section id="games" class="window" hidden>
-      <div class="content page">
-        <nav class="switcher" aria-label="Games">
-          <button data-view="meadow" aria-pressed="true">Sweeper</button>
-          <button data-view="prism" aria-pressed="false">Prism Break</button>
-          <button data-view="pairs" aria-pressed="false">Pairs</button>
-        </nav>
-        <div id="meadow">
-        <h2>Meadow Sweeper</h2>
-        <p>Clear the meadow without hitting a mine. Each number counts nearby mines. Right-click or use Flag to mark a tile.</p>
-        <div class="toolbar"><b id="remaining"></b><span id="timer"></span><button class="btn" id="flag" aria-pressed="false">⚑ Flag</button><button id="reset" class="btn">New game</button></div>
-        <div id="board" role="group" aria-label="Meadow. Move with the arrow keys, press Enter to reveal, or F to flag."></div>
-        <p id="score" role="status"></p>
-        </div>
-        <div id="prism" hidden>
-          <h2>Prism Break</h2>
-          <p>Drag or use ← → to move the paddle. Break every brick to advance. Space pauses play.</p>
-          <div class="stats"><b id="level"></b><span id="points"></span><span id="lives"></span></div>
-          <canvas id="court" width="900" height="800" aria-label="Brick breaker. Use left and right arrows or drag."></canvas>
-          <div class="toolbar"><button id="play" class="btn primary">Play</button><button id="restart" class="btn">Restart</button></div>
-          <small id="high"></small>
-        </div>
-        <div id="pairs" hidden>
-          <h2>Icon Pairs</h2><p>Flip two tiles at a time. Find all eight pairs in as few moves as you can.</p>
-          <div id="tiles"></div>
-          <div class="toolbar"><b id="moves" role="status"></b><button class="btn" id="shuffle">New game</button></div>
-          <small id="pairs-best"></small>
-        </div>
-      </div>
-    </section>
-
-    <section id="files" class="window" hidden>
-      <div class="content">
-        <div class="library-top">
-          <button class="btn" id="new-note">+ Note</button>
-          <button class="btn" id="new-art">+ Drawing</button>
-          <input id="file-query" type="search" placeholder="Search folder" aria-label="Search current folder">
-        </div>
-        <div class="library-body">
-          <nav id="folders" aria-label="Folders"></nav>
-          <div class="listing">
-            <div class="folder-heading">
-              <button id="folder-up" class="btn" aria-label="Parent folder" hidden>↑</button>
-              <h2 id="folder-name"></h2>
-              <button id="new-folder" class="btn" hidden>+ Folder</button>
+            <div class="taskbar-right">
+                <div class="system-icons">
+                    <div class="system-icon" id="wifi-icon">
+                        <i class="fas fa-wifi"></i>
+                        <span class="tooltip" id="wifi-tooltip">WiFi: Connecting...</span>
+                    </div>
+                    <div class="system-icon" id="location-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span class="tooltip" id="location-tooltip">Location: Getting location...</span>
+                    </div>
+                    <div class="system-icon" id="battery-icon">
+                        <i class="fas fa-battery-full"></i>
+                        <span class="tooltip" id="battery-tooltip">Battery: ...</span>
+                    </div>
+                </div>
+                <div class="taskbar-time" id="taskbar-time">
+                    <div class="taskbar-time-time">--:-- --</div>
+                    <div class="taskbar-time-date">YYYY-MM-DD</div>
+                </div>
+                <div class="system-icon" id="notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="tooltip" id="notification-tooltip">Notifications</span>
+                </div>
             </div>
-            <form id="folder-form" hidden>
-              <input aria-label="New folder name" placeholder="Folder name" maxlength="100" required>
-              <button type="submit" class="btn">Create</button>
-              <button type="button" class="btn">Cancel</button>
-            </form>
-            <div id="file-list"></div>
-          </div>
         </div>
-        <small class="status-line" id="file-status"></small>
-      </div>
-    </section>
-    <section id="notes" class="window" hidden>
-      <div class="content">
-        <div class="editor-bar">
-          <input id="note-name" aria-label="Note name" placeholder="Untitled" maxlength="90">
-          <button data-open="files">Files</button>
-          <button id="note-new">New</button>
-          <button id="note-import">Open .txt</button>
-          <input type="file" id="note-file" accept=".txt,text/plain" hidden>
-          <button id="note-export">Download</button>
+
+        <!-- Calendar Popup -->
+        <div class="calendar-popup" id="calendar-popup">
+            <div class="calendar-header" id="calendar-header"></div>
+            <div class="calendar-weekdays" id="calendar-weekdays">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="calendar-days" id="calendar-days">
+                <!-- Calendar days will be generated here -->
+            </div>
         </div>
-        <textarea id="note-text" aria-label="Note text" placeholder="Start typing…"></textarea>
-        <small class="status-line" id="note-status" role="status"></small>
-      </div>
-    </section>
-    <section id="paint" class="window" hidden>
-      <div class="content">
-        <div class="editor-bar">
-          <input id="art-name" aria-label="Drawing name" placeholder="Untitled" maxlength="90">
-          <button data-open="files">Files</button>
-          <button id="art-new">New</button>
-          <button id="undo">Undo</button>
-          <button id="redo">Redo</button>
-          <button id="art-export">Download PNG</button>
+
+        <!-- Notification Popup -->
+        <div class="notification-popup" id="notification-popup">
+            <div class="notification-header">Recent Updates</div>
+            <div id="notification-list">
+                <!-- Notification items will be added here -->
+            </div>
         </div>
-        <div class="brushes">
-          <div id="colors"></div>
-          <input id="ink" aria-label="Custom brush color" type="color" value="#135be1">
-          <input id="weight" aria-label="Brush size" type="range" min="1" max="60" value="8">
-          <button id="erase" aria-pressed="false">Eraser</button>
-          <button id="clear-art">Clear</button>
+
+        <!-- Desktop Icons -->
+        <div class="desktop-icons">
+            <div id="resume-icon" class="desktop-icon" data-window="resume-window">
+                <i class="fas fa-file-alt"></i> Resume
+            </div>
+            <div id="linkedin-icon" class="desktop-icon" data-window="linkedin-window">
+                <i class="fab fa-linkedin"></i> LinkedIn
+            </div>
+            <div id="github-icon" class="desktop-icon" data-window="github-window">
+                <i class="fab fa-github"></i> GitHub
+            </div>
+            <div id="awards-icon" class="desktop-icon folder-icon" data-folder="awards-folder">
+                <i class="fas fa-folder"></i> Awards
+            </div>
+            <div id="bing-icon" class="desktop-icon" data-window="bing-window">
+                <i class="fa-brands fa-edge"></i> Edge
+            </div>
+            <div id="email-icon" class="desktop-icon" data-window="mail-window">
+                <i class="fa-solid fa-envelope"></i> Email
+            </div>
+            <div id="terminal-icon" class="desktop-icon" data-window="terminal-window">
+                <i class="fas fa-terminal"></i> Terminal
+            </div>
         </div>
-        <div id="easel"><canvas width="960" height="600" id="paper" aria-label="Drawing area"></canvas></div>
-        <small class="status-line" id="art-status" role="status"></small>
-      </div>
-    </section>
-    <section id="calculator" class="window" hidden>
-      <div class="content">
-        <div class="calc-inner">
-          <small id="expression"></small>
-          <output id="answer" aria-label="Result">0</output>
-          <div id="keypad"></div>
+
+        <!-- Window Container -->
+        <div class="window-container">
+            <!-- Resume Window -->
+            <div class="window" id="resume-window">
+                <div class="window-titlebar">
+                    <span class="window-title">Resume</span>
+                    <div class="window-buttons">
+                        <span class="window-close" data-window="resume-window"><i class="fas fa-times"></i></span>
+                    </div>
+                </div>
+                <iframe src="" id="resumeIframe"></iframe>
+                <div class="window-resize-handle window-resize-e"></div>
+                <div class="window-resize-handle window-resize-w"></div>
+            </div>
+
+            <!-- LinkedIn Window ... (Rest of window HTML - keep all of it) -->
+            <div class="window" id="linkedin-window">
+                <div class="window-titlebar">
+                    <span class="window-title">LinkedIn</span>
+                    <div class="window-buttons">
+                        <span class="window-close" data-window="linkedin-window"><i class="fas fa-times"></i></span>
+                    </div>
+                </div>
+                <div class="window-content">
+                    <h2>LinkedIn Profile</h2>
+                    <p>Link to your LinkedIn profile:</p>
+                    <p>Keywords for search: linkedin, professional, network, profile</p>
+                    <a href="https://www.linkedin.com/in/aarushl/" target="_blank">Visit my LinkedIn
+                        Profile</a>
+                </div>
+                <div class="window-resize-handle window-resize-nw"></div>
+                <div class="window-resize-handle window-resize-ne"></div>
+                <div class="window-resize-handle window-resize-se"></div>
+                <div class="window-resize-handle window-resize-sw"></div>
+                <div class="window-resize-handle window-resize-n"></div>
+                <div class="window-resize-handle window-resize-s"></div>
+                <div class="window-resize-handle window-resize-e"></div>
+                <div class="window-resize-handle window-resize-w"></div>
+            </div>
+
+            <!-- GitHub Window ... (Rest of window HTML - keep all of it) -->
+            <div class="window" id="github-window">
+                <div class="window-titlebar">
+                    <span class="window-title">GitHub</span>
+                    <div class="window-buttons">
+                        <span class="window-close" data-window="github-window"><i class="fas fa-times"></i></span>
+                    </div>
+                </div>
+                <div class="window-content">
+                    <h2>GitHub Profile</h2>
+                    <p>Link to your GitHub profile:</p>
+                    <p>Keywords for search: github, code, repository, projects, development</p>
+                    <a href="https://github.com/aarushmagic/" target="_blank">Visit my GitHub Profile</a>
+                </div>
+                <div class="window-resize-handle window-resize-nw"></div>
+                <div class="window-resize-handle window-resize-ne"></div>
+                <div class="window-resize-handle window-resize-se"></div>
+                <div class="window-resize-handle window-resize-sw"></div>
+                <div class="window-resize-handle window-resize-n"></div>
+                <div class="window-resize-handle window-resize-s"></div>
+                <div class="window-resize-handle window-resize-e"></div>
+                <div class="window-resize-handle window-resize-w"></div>
+            </div>
+
+            <!-- Awards Folder View ... (Rest of folder HTML - keep all of it) -->
+            <div class="folder-view" id="awards-folder">
+                <div class="window-titlebar">
+                    <span class="window-title">Awards</span>
+                    <div class="window-buttons">
+                        <span class="window-close" data-folder="awards-folder"><i class="fas fa-times"></i></span>
+                    </div>
+                </div>
+                <div class="folder-content">
+                    <ul id="awards-list">
+                        <li data-name="honors26" id="honors26"><i class="fas fa-trophy"></i> Innovation in Honors Award - 2026 <span class="search-keywords" style="display: none;">innovation, honors, award, honors program, 2026</span></li>
+                        <li data-name="multimorley" id="multimorley"><i class="fas fa-trophy"></i> Tom Morley Award
+                            in Multivariable Calculus - 2023 <span class="search-keywords"
+                                style="display: none;">morley, multi, multivariable</span></li>
+                        <li data-name="linearmorley" id="linearmorley"><i class="fas fa-trophy"></i> Tom Morley Award
+                            in Linear Algebra - 2022 <span class="search-keywords" style="display: none;">linear, linear
+                                algebra</span></li>
+                        <!-- Add more awards as list items -->
+                    </ul>
+                </div>
+                <div class="window-resize-handle window-resize-nw"></div>
+                <div class="window-resize-handle window-resize-ne"></div>
+                <div class="window-resize-handle window-resize-se"></div>
+                <div class="window-resize-handle window-resize-sw"></div>
+                <div class="window-resize-handle window-resize-n"></div>
+                <div class="window-resize-handle window-resize-s"></div>
+                <div class="window-resize-handle window-resize-e"></div>
+                <div class="window-resize-handle window-resize-w"></div>
+            </div>
+
+            <!-- Terminal Window -->
+            <div class="window terminal-window" id="terminal-window">
+                <div class="window-titlebar terminal-titlebar">
+                    <div class="terminal-tabs">
+                        <div class="terminal-tab active">
+                            <i class="fa-solid fa-terminal terminal-tab-icon"></i>
+                            <span class="terminal-tab-title" id="terminal-tab-title">Command Prompt</span>
+                        </div>
+                    </div>
+                    <div class="window-buttons">
+                        <span class="window-button window-minimize" id="terminal-minimize" title="Minimize"><i class="fas fa-minus"></i></span>
+                        <span class="window-button window-maximize" id="terminal-maximize" title="Maximize"><i class="far fa-square"></i></span>
+                        <span class="window-close" data-window="terminal-window" title="Close"><i class="fas fa-times"></i></span>
+                    </div>
+                </div>
+                <div class="window-content" id="terminal-content">
+                    <div class="terminal-output" id="terminal-output"></div>
+                    <div class="terminal-input-line">
+                        <span class="terminal-prompt" id="terminal-prompt">C:\Users\Aarush&gt;</span>
+                        <input type="text" class="terminal-input" id="terminal-input" autocomplete="off" spellcheck="false"
+                            placeholder="">
+                    </div>
+                </div>
+                <div class="window-resize-handle window-resize-nw"></div>
+                <div class="window-resize-handle window-resize-ne"></div>
+                <div class="window-resize-handle window-resize-se"></div>
+                <div class="window-resize-handle window-resize-sw"></div>
+                <div class="window-resize-handle window-resize-n"></div>
+                <div class="window-resize-handle window-resize-s"></div>
+                <div class="window-resize-handle window-resize-e"></div>
+                <div class="window-resize-handle window-resize-w"></div>
+            </div>
+
+            <!-- Bing Window -->
+            <div class="window bing-window" id="bing-window">
+                <div class="window-titlebar">
+                    <i class="fa-solid fa-chevron-left" id="bing-back"></i><span class="window-title"> &emsp;Edge Browser</span>
+                    <div class="window-buttons">
+                        <span class="window-close" data-window="bing-window"><i class="fas fa-times"></i></span>
+                    </div>
+                </div>
+                <div class="window-content">
+                    <iframe id="bing-iframe-box" src="bing-iframe.html"
+                        sandbox="allow-same-origin allow-forms allow-scripts allow-popups allow-forms"></iframe>
+                </div>
+                <div class="window-resize-handle window-resize-nw"></div>
+                <div class="window-resize-handle window-resize-ne"></div>
+                <div class="window-resize-handle window-resize-se"></div>
+                <div class="window-resize-handle window-resize-sw"></div>
+                <div class="window-resize-handle window-resize-n"></div>
+                <div class="window-resize-handle window-resize-s"></div>
+                <div class="window-resize-handle window-resize-e"></div>
+                <div class="window-resize-handle window-resize-w"></div>
+            </div>
+
+            <!-- Generic Window -->
+            <div class="window generic-window" id="generic-window">
+                <div class="window-titlebar">
+                    <span class="window-title" id="generic-window-title">Aarush's Projects</span>
+                    <div class="window-buttons">
+                        <span class="window-close" data-window="generic-window"><i class="fas fa-times"></i></span>
+                    </div>
+                </div>
+                <div class="window-content">
+                    <iframe id="generic-iframe" src=""
+                        sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-modals  allow-downloads"
+                        allow="geolocation"></iframe>
+                </div>
+                <div class="window-resize-handle window-resize-nw"></div>
+                <div class="window-resize-handle window-resize-ne"></div>
+                <div class="window-resize-handle window-resize-se"></div>
+                <div class="window-resize-handle window-resize-sw"></div>
+                <div class="window-resize-handle window-resize-n"></div>
+                <div class="window-resize-handle window-resize-s"></div>
+                <div class="window-resize-handle window-resize-e"></div>
+                <div class="window-resize-handle window-resize-w"></div>
+            </div>
+
+            <!-- Img Window -->
+            <div class="window img-window" id="img-window">
+                <div class="window-content">
+                    <img id="img-iframe" src=""></img>
+                </div>
+            </div>
         </div>
-      </div>
-    </section>
-    <section id="timers" class="window" hidden>
-      <div class="content page">
-        <nav class="switcher" aria-label="Clock mode">
-          <button aria-pressed="true" data-mode="countdown">Timer</button>
-          <button aria-pressed="false" data-mode="stopwatch">Stopwatch</button>
-        </nav>
-        <div id="countdown">
-          <div id="dial"><time id="remaining-time">05:00</time></div>
-          <div id="duration">
-            <label><input type="number" id="minutes" min="0" max="999" value="5"> min</label>
-            <label><input type="number" id="seconds" min="0" max="59" value="0"> sec</label>
-          </div>
-          <div class="toolbar"><button id="count-start" class="btn primary">Start</button><button class="btn" id="count-reset">Reset</button></div>
-          <small id="timer-state" role="status">Keep this tab open to see the timer finish.</small>
-        </div>
-        <div id="stopwatch" hidden>
-          <time id="elapsed">00:00.00</time>
-          <div class="toolbar"><button id="watch-start" class="btn primary">Start</button><button id="lap" class="btn">Lap</button><button class="btn" id="watch-reset">Reset</button></div>
-          <ol id="laps"></ol>
-        </div>
-      </div>
-    </section>
-    <section id="settings" class="window" hidden>
-      <div class="content page">
-        <h2>Personalization</h2>
-        <h3>Desktop background</h3>
-        <div id="backgrounds"></div>
-        <label class="preference">Theme
-          <select id="theme">
-            <option value="system">Use device setting</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-        <label class="preference">24-hour clock<input id="military" type="checkbox" role="switch"></label>
-        <label class="preference">Show desktop shortcuts<input id="icons" type="checkbox" role="switch"></label>
-        <label class="preference">Reduce motion<input id="motion" type="checkbox" role="switch"></label>
-        <div class="preference">Screen saver<button class="btn" data-sleep>Start</button></div>
-        <p><small>Right-click the desktop for shortcuts. Drag a window to an edge to snap it, or use Task View. Ctrl+K opens search.</small></p>
-      </div>
-    </section>
-    <div id="snap-preview" hidden></div>
-    <aside class="popup" id="overview" aria-label="Task View" hidden></aside>
-    <aside class="popup" id="context" aria-label="Desktop menu" hidden>
-      <button id="context-note">New text document</button>
-      <button id="context-art">New drawing</button>
-      <button data-open="files">Open Files</button>
-      <button id="context-icons">Hide desktop shortcuts</button>
-      <button data-open="settings">Personalize</button>
-      <button data-sleep>Screen saver</button>
-    </aside>
-    <aside class="popup" id="start" aria-label="Start" hidden>
-      <label class="search"><i data-icon="search"></i><input type="search" id="query" aria-label="Search portfolio" placeholder="Search AarushOS" autocomplete="off"></label>
-      <div id="results"></div>
-      <div class="toolbar"><strong>Aarush Lanjharia</strong><button id="wallpaper">Wallpaper</button><button id="full">Full screen</button><button data-sleep>Sleep</button></div>
-    </aside>
-    <aside class="popup panel" id="overflow" aria-label="More apps" hidden></aside>
-    <aside class="popup panel" id="calendar" hidden></aside>
-    <aside class="popup panel" id="updates" hidden><h3>Portfolio updates</h3><div id="commits"></div><a href="https://github.com/aarushmagic/Home-Page/commits" target="_blank" rel="noopener">View on GitHub ↗</a></aside>
-    <aside class="popup panel" id="location" hidden>
-      <h3>Your approximate location</h3><p id="place" role="status"></p><p id="zone"></p>
-      <small>Based on your public IP via GeoJS. A VPN or mobile network may show a different city.</small>
-    </aside>
-    <aside class="popup panel" id="connection" hidden>
-      <h3 id="online"></h3><p id="ip" role="status"></p>
-      <button id="refresh" class="btn">Refresh network details</button>
-    </aside>
-    <aside class="popup panel" id="power" hidden>
-      <h3>Device battery</h3><p id="charge" role="status"></p>
-      <progress max="100" id="capacity" aria-label="Battery level" hidden></progress>
-    </aside>
-  </main>
-  <button id="toast" role="status" hidden></button>
-  <dialog id="sleep"><button id="wake"><time></time><span></span><small>Click or press a key to return to AarushOS</small></button></dialog>
-  <nav id="taskbar" aria-label="Taskbar">
-    <div id="dock">
-      <button data-panel="start" title="Start" aria-label="Start"><img alt="" src="files/icons/welcome.svg"></button>
-      <button id="search" title="Search (Ctrl+K)" aria-label="Search"><i data-icon="search"></i><span>Search</span></button>
-      <button data-panel="overview" title="Task View" aria-label="Task View"><img alt="" src="files/icons/overview.webp"></button>
-      <div id="tasks"><button data-panel="overflow" aria-label="More apps" title="More apps" hidden>•••</button></div>
     </div>
-    <div id="tray">
-      <button data-panel="location" class="indicator" aria-label="Your location"><i data-icon="pin"></i></button>
-      <button data-panel="connection" class="indicator" id="network" aria-label="Public IP"><i data-icon="wifi"></i></button>
-      <button data-panel="power" class="indicator" id="battery" aria-label="Device battery"><i data-icon="battery"></i></button>
-      <button data-panel="calendar" id="clock"><time></time><span></span></button>
-      <button data-panel="updates" title="Portfolio updates" aria-label="Portfolio updates"><i data-icon="bell"></i></button>
-      <button id="show-desktop" title="Show desktop" aria-label="Show desktop"></button>
-    </div>
-  </nav>
+
+    <script defer src="files/desktop.js"></script>
 </body>
+
 </html>
