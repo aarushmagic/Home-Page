@@ -1,0 +1,184 @@
+/* Desktop and tray */
+#shortcuts img { filter: drop-shadow(0 2px 3px #04236042); transition: transform .16s }
+#shortcuts button:hover img { transform: translateY(-2px) scale(1.06) }
+#tray { gap: 0; padding-right: 4px }
+#tray .indicator { width: 34px; height: 36px; padding: 0; display: grid }
+#tray .indicator svg { width: 18px; height: 18px }
+#tray .indicator.offline { opacity: .5 }
+#tray .indicator[aria-expanded=false]:is(:hover,:focus-visible)::before {
+  content: attr(data-tip); position: absolute; right: 8px; bottom: calc(100% + 12px);
+  width: max-content; max-width: min(360px,90vw); overflow-wrap: anywhere;
+  background: #f8fbff; color: #162541; border-radius: 7px; box-shadow: var(--shadow);
+  padding: 9px 13px; pointer-events: none;
+}
+#tray #clock { margin: 0 4px }
+#capacity { width: 100%; accent-color: #0a9968 }
+#network.offline svg { color: #ab2932 }
+#refresh:disabled { cursor: wait }
+.month { display: flex; align-items: center; gap: 2px }
+.month h3 { font-size: 15px; margin-right: auto }
+.month button { min-width: 29px; padding: 4px; color: var(--blue) }
+.month button:hover { background: white }
+.month [aria-label] { font-size: 21px }
+@media (max-width:760px) {
+  #tray .indicator { width: 30px }
+  #tray #clock { margin: 0; padding: 0 4px }
+  #tray #show-desktop { display: none }
+}
+@media (max-width:370px) {
+  #tray .indicator { width: 27px }
+  #dock #search { width: 26px }
+  #dock button { width: 32px }
+  #tray #clock span { display: none }
+}
+
+/* Project gallery */
+#projects,#experience { width: 870px; height: min(735px,90%) }
+:is(#projects,#experience) .page {
+  background: linear-gradient(155deg,#fff 0,#f4f8ff 53%,#e8f0ff) fixed;
+  padding: clamp(15px,3.6cqw,34px);
+}
+#projects h2 { font-size: 29px }
+#project-list { gap: 18px; grid-template-columns: repeat(auto-fit,minmax(min(228px,100%),1fr)) }
+#project-list .project {
+  overflow: hidden; padding: 0 0 17px; border-radius: 15px;
+  box-shadow: 0 3px 9px #2948710b;
+  transition: transform .2s,box-shadow .2s;
+}
+.project-art { overflow: hidden; background: #dcecff }
+.project-art img { width: 100%; display: block; aspect-ratio: 522/324; transition: transform .28s }
+#project-list .project:hover { transform: translateY(-3px); box-shadow: 0 8px 20px #1b4c8721 }
+.project:hover img { transform: scale(1.05) }
+.project h3 { margin: 16px 16px 0; font-size: 18px; letter-spacing: -.35px }
+.project svg { color: var(--blue) }
+.project:hover h3 { color: #065cbe }
+#project-list p { margin: 8px 16px 16px; font-size: 14px }
+.project small { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 16px }
+.project small span,.skill { background: #edf5ff; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: #144e9d }
+#filters button { border-radius: 22px; font-weight: 500; padding-inline: 16px }
+@container (min-width: 630px) {
+  #filters { margin-top: -52px; justify-content: flex-end; margin-bottom: 26px }
+}
+@container (max-width: 400px) {
+  #filters { gap: 4px }
+  #filters button { font-size: 12px; padding-inline: 8px }
+}
+
+/* Experience timeline */
+.feature {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  border-radius: 17px; margin-bottom: 24px; position: relative; overflow: hidden;
+}
+.feature>div { padding: clamp(20px,3.4cqw,32px); flex: 1 }
+.feature img { width: 42%; align-self: stretch; object-fit: cover; margin: 0; mask-image: linear-gradient(90deg,transparent,#000 19%) }
+.feature h2 { font-size: clamp(24px,4cqw,36px); margin-bottom: 2px; line-height: 1.2 }
+.work-banner { background: linear-gradient(110deg,#121d5f,#394deb 69%); color: white }
+.page .work-banner p { color: #f0f2ff; margin-bottom: 18px }
+.feature .btn { font-size: 13px; padding: 7px 13px }
+.timeline { padding: 0 0 1px 57px; position: relative }
+.timeline::before { content:''; position: absolute; width: 2px; left: 19px; top: 20px; bottom: 36px; background: #c7dbf7 }
+.timeline article { position: relative; padding: 0; border-radius: 12px }
+.timeline article::before {
+  content: attr(data-badge); position: absolute; left: -58px; top: 5px; display: grid; place-items: center;
+  font-weight: 700; color: white; width: 40px; height: 40px; border-radius: 13px;
+  background: linear-gradient(135deg,#916eff,#4e2cc1); box-shadow: 0 3px 8px #20106421;
+}
+.timeline article:nth-child(2):before { background: linear-gradient(135deg,#ffbb47,#ce601a) }
+.timeline article:nth-child(3):before { background: linear-gradient(135deg,#55d2a9,#007d88) }
+.timeline article:nth-child(4):before { background: linear-gradient(135deg,#36bafa,#1164e4) }
+.timeline details { padding: 0 17px }
+.timeline summary { display: block; padding: 15px 25px 15px 0; color: #142035; position: relative }
+.timeline summary:hover { text-decoration: none; color: var(--blue) }
+.timeline summary::after { content:'+'; position: absolute; right: 2px; top: 13px; color: #2763a5; font-size: 19px }
+.timeline [open] summary::after { content:'−' }
+.timeline summary::-webkit-details-marker { display: none }
+.timeline summary small { display: block; margin-top: 4px }
+.timeline p { margin-top: 0 }
+.timeline .link { display: block; margin-bottom: 12px }
+.timeline .skill { display: inline-block; margin-bottom: 15px }
+.timeline + h2 { margin-block: 14px; font-size: 21px }
+
+@container (max-width: 650px) {
+  .feature img { width: 37%; object-fit: contain; mask-image: none; border-radius: 28px; padding-right: 8px }
+  .feature>div { padding-right: 0 }
+}
+@container (max-width: 470px) {
+  .feature { display: grid; gap: 0 }
+  .feature img { grid-row: 1; width: 100%; object-fit: cover; padding: 0; height: 48cqw; border-radius: 0 }
+  .feature>div { padding: 18px }
+  .timeline h3 { font-size: 15px }
+}
+
+/* Browser */
+#edge { width: 1080px; height: 91% }
+#navigation { display: flex; align-items: center; gap: 4px; padding: 8px; background: #fbfdff; border-bottom: var(--line) }
+#navigation :is(button,a) { width: 34px; height: 34px; font-size: 19px; display: grid; place-items: center; border-radius: 6px; flex-shrink: 0 }
+#navigation button:disabled { opacity: .35; cursor: default }
+#navigation :is(button:not(:disabled),a):hover,.bookmarks button:hover { background: #d9e8ff }
+#navigation img { width: 20px }
+#navigation input,.browser-start input { background: #ecf2fa; border: var(--line); padding: 7px 14px; border-radius: 19px; flex: 1; font-size: 14px }
+#browser-body { flex: 1; overflow: auto; display: flex; flex-direction: column }
+#browser-body iframe { background: white; min-height: 120px }
+.browser-hint { font-size: 12px; padding: 5px 12px; text-align: right }
+.browser-start { text-align: center; padding: 30px 6%; margin: auto; width: min(100%,690px) }
+.browser-start>img { width: 64px }
+.browser-start form { display: flex; gap: 6px; margin: 16px 0 40px }
+.browser-start input { background: white; border-radius: 9px }
+.bookmarks { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); margin-top: 14px; gap: 5px }
+.bookmarks button { display: grid; gap: 6px; place-items: center; padding: 9px 2px; font-size: 13px }
+.bookmarks img { width: 68px; border-radius: 10px }
+.browser-detail { margin: auto; padding: 6%; display: flex; gap: 26px; align-items: center; max-width: 930px }
+.browser-detail p,.browser-detail .actions { margin-block: 16px }
+.browser-detail img { width: 46%; border-radius: 19px }
+@container (max-width: 620px) {
+  .browser-detail { flex-direction: column }
+  .browser-detail img { width: min(100%,320px) }
+  #navigation :is(button,a) { width: 25px }
+  #navigation { gap: 2px }
+  #navigation input { padding-inline: 8px }
+}
+
+/* Magic Studio and Arcade */
+#games,#magic { width: 550px }
+:is(#magic,#games) .page { padding: clamp(12px,4cqw,22px); background: linear-gradient(160deg,#fdfdff,#edf0ff) }
+.switcher { display: flex; padding: 4px; gap: 3px; margin-bottom: 16px; border-radius: 11px; background: #e4eaf7 }
+.switcher button { flex: 1; color: #3f4b6c; font-weight: 600; font-size: clamp(12px,3.5cqw,14px); padding-block: 7px }
+.switcher button:hover { background: #ffffff80 }
+.switcher [aria-pressed=true] { color: #164eaf; background: white; box-shadow: 0 1px 4px #15335e2a }
+#instructions b { display: block; margin-bottom: 4px; color: #5433b1 }
+#cards,.reveal,.number-grid,.symbol-grid {
+  background: radial-gradient(ellipse at 30% 0,#683abb,#292055 67%,#1f1846);
+  color: white; border-radius: 15px;
+}
+#cards button { padding: 8px 0; font-size: 14px; font-weight: 600; border: 1px solid #ffffff21; border-radius: 10px }
+#cards button:hover { background: #ffffff38; border-color: #debaff }
+#cards .card { font-size: clamp(16px,4cqw,19px) }
+#cards>.card { font-size: 13cqw }
+.reveal { font-weight: 700; font-size: 5rem; padding-block: 50px }
+.number-grid,.symbol-grid { display: grid; grid-template-columns: repeat(4,1fr); padding: 12px; gap: 5px }
+.number-grid span,.symbol-grid span { background: #ffffff1a; border-radius: 6px; padding: 10px 0; font-size: 20px; font-weight: 600 }
+.symbol-grid { grid-template-columns: repeat(9,1fr); gap: 3px; padding: 6px }
+.symbol-grid span { font-size: 18px; line-height: 1.1; padding: 5px 0 }
+.symbol-grid small { display: block; color: #e0daff; font-size: 12px }
+#numbers>.btn,#symbols>.btn { margin: 15px auto 0 }
+.stats { display: flex; justify-content: space-between; max-width: 450px; margin: 0 auto 10px; font-size: 14px }
+#court { display: block; margin: auto; width: min(100%,450px,max(250px,100dvh - 375px)); aspect-ratio: 9/8; border-radius: 12px; touch-action: none; cursor: crosshair }
+#tiles { width: min(100%,400px,max(236px,100dvh - 360px)); margin: auto; display: grid; grid-template-columns: repeat(4,1fr); gap: 8px }
+#tiles button { aspect-ratio: 1; background: linear-gradient(140deg,#52b8fd,#3855e5 80%); box-shadow: 0 3px 0 #2343b4; border-radius: 13px; position: relative; transition: transform .15s }
+#tiles button:not(.flipped)::after { content: '✦'; color: #ffffffc9; font-size: 27px }
+#tiles button:hover { transform: translateY(-2px) }
+#tiles button.flipped { background: white; box-shadow: inset 0 0 0 2px #cedfff }
+#tiles button:disabled { background: #d3faeb; box-shadow: inset 0 0 0 2px #75d8bb; opacity: 1; cursor: default }
+#tiles img { display: none; width: 67%; margin: auto }
+#tiles .flipped img { display: block }
+@media (max-height:800px) {
+  #board { width: min(100%,380px,max(241px,100dvh - 386px)) }
+  #cards { padding: 6px 0 }
+  #cards .card { font-size: 16px; padding: 0 }
+  #cards>.card { font-size: 12cqw }
+  :is(#games,#magic) .page { padding-block: 12px }
+  :is(#games,#magic) .switcher { margin-bottom: 8px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #shortcuts img,#project-list .project,.project-art img,#tiles button { transition: none }
+}
