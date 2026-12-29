@@ -1,0 +1,45 @@
+﻿<svg id="play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" color="#171e20" fill="white" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+  <title>Sun and folded sundial</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #play:target .sun { animation: daylight 6s ease-in-out infinite; }
+      #play:target .shadow { animation: time 6s ease-in-out infinite; }
+      @keyframes daylight {
+        0%,100% { transform:rotate(-24deg); }
+        50% { transform:rotate(12deg); }
+      }
+      /* Only the shadow tip moves. The first two points are the foot of the gnomon. */
+      @keyframes time {
+        0%,100% { d:path("M52 114 L103 96 L128 124 Z"); }
+        50% { d:path("M52 114 L103 96 L54 132 Z"); }
+      }
+    }
+  </style>
+  <defs>
+    <pattern id="shade" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(30)">
+      <path d="M0 0V4" stroke-width="2.5"/>
+    </pattern>
+    <path id="rays" d="M0-24V-40M9-22 12-29M17-17 26-26M22-9 29-12"/>
+    <g id="ticks" stroke-width="3.2" fill="none">
+      <path d="M0 60V45M30 52 23 40M52 30 40 23"/>
+      <path stroke-width="1.8" d="M16 58 14 52M42 42 38 38M58 16 52 14"/>
+    </g>
+  </defs>
+  <g transform="translate(70 112)">
+    <g class="sun" transform="rotate(-24)">
+      <g transform="translate(0 -73) scale(.78)">
+        <circle r="18" fill="currentColor"/>
+        <use href="#rays"/><use href="#rays" transform="rotate(90)"/><use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+      </g>
+    </g>
+  </g>
+  <path d="M9 107V116A71 32 0 0 0 151 116V107" fill="currentColor"/>
+  <ellipse cx="80" cy="107" rx="71" ry="32"/>
+  <g transform="translate(80 107) scale(1 .45)">
+    <use href="#ticks"/><use href="#ticks" transform="rotate(90)"/><use href="#ticks" transform="rotate(180)"/><use href="#ticks" transform="rotate(270)"/>
+    <circle r="39" stroke-width="2.4"/>
+  </g>
+  <path class="shadow" d="M52 114 103 96 128 124Z" fill="url(#shade)" stroke-width="1.6"/>
+  <path d="M52 114 128 43 103 96Z" fill="currentColor"/>
+  <path d="M69 104 117 57" stroke="white" stroke-width="1.6"/>
+</svg>

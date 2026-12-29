@@ -1,0 +1,40 @@
+﻿<svg id="play" xmlns="http://www.w3.org/2000/svg" viewBox="-3 -6 172 172" color="#bf302d" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" fill="white">
+  <title>A fan of four playing cards</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #play:target .leaf { animation: flourish 2.4s ease-in-out infinite; }
+      @keyframes flourish {
+        0%, 66%, 100% { transform:rotate(var(--angle)); }
+        23%, 28% { transform:rotate(-5deg); }
+        54% { transform:rotate(calc(var(--angle) * 1.08)); }
+      }
+    }
+  </style>
+  <defs>
+    <g id="face">
+      <rect x="-28" y="-117" width="56" height="90" rx="4"/>
+      <path d="M-22-72V-33H16" fill="none" stroke-width="1.4"/>
+    </g>
+    <path id="spade" d="M0-12C4-5 11-3 11 3C11 10 4 11 1 6Q1 10 4 12H-4Q-1 9-1 6C-4 11-11 10-11 3C-11-3-4-5 0-12Z" stroke="none" fill="currentColor"/>
+  </defs>
+  <g transform="translate(80 159)">
+    <g class="leaf" style="--angle:-25deg" transform="rotate(-25)">
+      <use href="#face"/>
+      <path d="M-18-111 -12-102 -18-93 -24-102Z" stroke="none" fill="currentColor"/>
+    </g>
+    <g class="leaf" style="--angle:-7deg" transform="rotate(-7)">
+      <use href="#face"/>
+      <path d="M-19-101A4 4 0 1 1-17-101A4 4 0 1 1-17-97L-15-93H-21L-19-97A4 4 0 1 1-19-101Z" fill="currentColor" stroke="none"/>
+    </g>
+    <g class="leaf" style="--angle:11deg" transform="rotate(11)">
+      <use href="#face"/>
+      <path d="M-17-94C-34-109-20-112-17-105C-13-112 0-109-17-94" stroke="none" fill="currentColor"/>
+    </g>
+    <g class="leaf" style="--angle:29deg" transform="rotate(29)">
+      <rect x="-28" y="-117" width="56" height="90" rx="4"/>
+      <use href="#spade" transform="translate(0 -72) scale(1.73)"/>
+      <use href="#spade" transform="translate(-18 -103) scale(.56)"/>
+      <use href="#spade" transform="translate(18 -41) scale(-.56)"/>
+    </g>
+  </g>
+</svg>

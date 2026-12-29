@@ -1,0 +1,29 @@
+﻿<svg id="play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" color="#bf302d" stroke="currentColor" stroke-linejoin="round" stroke-width="3.2" fill="white">
+  <title>Two hexagonal Linked Lamps</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #play:target .lamp, #play:target .twin { animation: light 2.4s infinite; }
+      #play:target .twin { animation-delay: .32s; }
+      #play:target .rays { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes light { 0%, 85%, 100% { --light:white; } 14%, 62% { --light:#ffada0; } }
+      @keyframes pulse { 0%, 85%, 100% { opacity:.04; } 20%, 54% { opacity:1; } }
+    }
+  </style>
+  <defs>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path stroke-width="1.8" d="M0 0V4"/>
+    </pattern>
+    <g id="unit">
+      <path d="M0 14 17 2 52 0 76 10V80L60 93 25 96 0 84Z" fill="currentColor"/>
+      <path fill="var(--light, white)" d="M0 14 17 2 52 0 76 10V61L60 74 25 77 0 65Z"/>
+      <path d="M0 14 25 26 60 23 76 10M25 26V77M60 23V74" fill="none" stroke-width="2.4"/>
+      <path d="M60 23 76 10V61L60 74Z" fill="url(#lines)" stroke-width="2"/>
+      <path d="M2 67 25 79 60 76 74 64M25 79V94M60 76V92" stroke="white" stroke-width="1.7" fill="none"/>
+      <circle cx="43" cy="85" r="3.5" stroke="white" stroke-width="1.4" fill="none"/>
+      <path fill="currentColor" stroke="none" d="M38 12C32 7 20 13 39 18C56 10 42 7 38 12"/>
+    </g>
+  </defs>
+  <use class="twin" href="#unit" x="78" y="31"/>
+  <use class="lamp" href="#unit" x="6" y="54"/>
+  <path class="rays" d="M24 40 11 31M38 32 32 14M54 31 59 18M131 19 136 8M116 18 113 5" stroke-width="3.4" fill="none"/>
+</svg>

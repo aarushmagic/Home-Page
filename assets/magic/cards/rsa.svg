@@ -1,0 +1,29 @@
+﻿<svg id="play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" color="#bf302d" fill="white" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+  <title>A sealed message</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #play:target .shackle {
+        transform-origin:88px 83px;
+        animation:unlock 3.8s ease-in-out infinite;
+      }
+      @keyframes unlock {
+        0%,10%,85%,100% { transform:rotate(0deg); }
+        29%,58% { transform:rotate(34deg); }
+      }
+    }
+  </style>
+  <defs>
+    <pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V5" stroke-width="2.4"/>
+    </pattern>
+  </defs>
+  <rect x="10" y="34" width="140" height="94" rx="4" fill="url(#shade)"/>
+  <path d="M12 125 80 70 148 125 146 128H14Z"/>
+  <path d="M12 36 74 88Q80 93 86 88L148 36 146 34H14Z"/>
+  <circle cx="80" cy="85" r="27" fill="currentColor" stroke="white" stroke-width="2.4"/>
+  <path class="shackle" d="M72 83V78A8 8 0 0 1 88 78V86" fill="none" stroke="white"/>
+  <rect x="68" y="82" width="24" height="15" rx="2" stroke="none"/>
+  <circle cx="80" cy="88" r="2.7" fill="currentColor" stroke="none"/>
+  <path d="M80 88V93" stroke-width="3.5"/>
+  <path d="M17 42 18 73M142 43V75" stroke-width="1.5"/>
+</svg>

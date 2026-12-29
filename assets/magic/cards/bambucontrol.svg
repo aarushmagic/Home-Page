@@ -1,0 +1,40 @@
+﻿<svg id="play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" color="#171e20" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="white">
+  <title>Enclosed P1S printer with four material slots</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #play:target .head { animation: print 1.75s ease-in-out infinite; }
+      @keyframes print { 0%, 100% { transform:translateX(0); } 19%, 60% { transform:translateX(-12px); } 38%, 80% { transform:translateX(5px); } }
+    }
+  </style>
+  <defs>
+    <pattern id="screen" patternUnits="userSpaceOnUse" width="4.6" height="4.6" patternTransform="rotate(36)">
+      <path d="M0 0V5" stroke-width="2.4"/>
+    </pattern>
+    <g id="spool">
+      <path d="M0 24Q0 7 10 6H24Q14 7 14 24Z" fill="currentColor" stroke="none"/>
+      <path d="M3 28H10" stroke="white" stroke-width="3"/>
+    </g>
+  </defs>
+  <path d="M31 43V23Q31 5 44 5H104Q124 6 124 26V42Z"/>
+  <path d="M92 23Q92 5 104 5Q121 5 124 25Z" fill="url(#screen)"/>
+  <path d="M29 23H92L127 26V44H29Z" fill="currentColor"/>
+  <path d="M95 26 124 29V40H95Z" fill="url(#screen)" stroke="white" stroke-width="1"/>
+  <use href="#spool" x="33"/><use href="#spool" x="48"/><use href="#spool" x="63"/><use href="#spool" x="78"/>
+  <path d="M18 40H97L143 45V146L97 153H18Z" fill="currentColor"/>
+  <path d="M101 43 141 47V144L101 150Z" stroke="white" stroke-width="2" fill="url(#screen)"/>
+  <path d="M14 38H55L53 51H12Z" stroke="white" stroke-width="2" fill="currentColor"/>
+  <path d="M18 42H37L36 47H17Z" stroke="none"/>
+  <circle cx="46" cy="44" r="2" stroke="white" stroke-width="1.4" fill="none"/>
+  <path d="M25 60H90V144H25Z"/>
+  <path d="M32 60V144M82 60V144M26 68H90M27 73H83"/>
+  <g class="head">
+    <path d="M50 59H74V78L69 82H55L50 78Z"/>
+  <circle cx="62" cy="69.5" r="5" fill="currentColor"/>
+  <path d="M58 82H66L62 88Z" fill="currentColor"/>
+  </g>
+  <path d="M28 123 39 115H81L87 123V129H28Z" fill="url(#screen)"/>
+  <path d="M28 124H87M92 93V99" stroke-width="4"/>
+  <path d="M45 119C41 109 55 102 50 93H66C61 104 75 109 70 119Z" fill="currentColor"/>
+  <path d="M51 102H65M48 108H67M45 114H70" stroke="white" stroke-width="1.3"/>
+  <path d="M88 98H99" stroke="white" stroke-width="3"/>
+</svg>
