@@ -44,18 +44,29 @@ const suits = ['heart', 'spade', 'diamond', 'club'];
   // Only rasterize back.svg on http(s) where canvas export is not tainted.
   if (location.protocol !== 'file:') {
     const backImg = new Image();
-    backImg.onload = () => {
+    backImg.onload = async () => {
       try {
+        if (backImg.decode) await backImg.decode();
+        if (!backImg.naturalWidth || !backImg.naturalHeight) return;
         const c = document.createElement('canvas');
         c.width = 400;
         c.height = 580;
         const cctx = c.getContext('2d');
-        if (cctx) {
-          cctx.fillStyle = '#a32130';
-          cctx.fillRect(0, 0, c.width, c.height);
-          cctx.drawImage(backImg, 0, 0, c.width, c.height);
-          document.documentElement.style.setProperty('--card-back-img', `url(${c.toDataURL('image/png')})`);
+        if (!cctx) return;
+        cctx.drawImage(backImg, 0, 0, c.width, c.height);
+        const sample = cctx.getImageData(0, 0, 40, 40).data;
+        let hasInk = false;
+        for (let i = 3; i < sample.length; i += 4) {
+          if (sample[i] > 16) {
+            hasInk = true;
+            break;
+          }
         }
+        if (!hasInk) return;
+        cctx.globalCompositeOperation = 'destination-over';
+        cctx.fillStyle = '#a32130';
+        cctx.fillRect(0, 0, c.width, c.height);
+        document.documentElement.style.setProperty('--card-back-img', `url(${c.toDataURL('image/png')})`);
       } catch {}
     };
     backImg.src = 'assets/magic/back.svg';

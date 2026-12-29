@@ -14,7 +14,10 @@ const riffleAndBridge = (() => {
   ink.fillStyle = '#a32130';
   ink.fillRect(22, 22, 520, 756);
   const ready = new Promise((resolve) => {
-    print.onload = () => {
+    print.onload = async () => {
+      try {
+        if (print.decode) await print.decode();
+      } catch {}
       ink.drawImage(print, 22, 22, 520, 756);
       resolve();
     };
