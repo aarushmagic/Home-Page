@@ -1,0 +1,16 @@
+# Local resume source, build script, and unredacted files (keep files/resume.pdf tracked)
+/Aarush Lanjharia Resume*.pdf
+/Aarush Lanjharia Resume*.tex
+/Aarush Lanjharia Resume*.docx
+/build_public_resume.py
+/*.tex
+/*.docx
+
+# LaTeX and Word build/temp artifacts
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+~$*

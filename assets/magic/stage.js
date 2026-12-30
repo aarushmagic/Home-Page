@@ -997,10 +997,10 @@ const copyBtn = $('[data-copy-email]');
 if (copyBtn) {
   copyBtn.onclick = async () => {
     try {
-      await navigator.clipboard.writeText('alanjharia@gmail.com');
+      await navigator.clipboard.writeText('aarushl@aarushl.com');
       copyBtn.textContent = 'Copied ✓';
     } catch {
-      copyBtn.textContent = 'alanjharia@gmail.com';
+      copyBtn.textContent = 'aarushl@aarushl.com';
     }
     setTimeout(() => {
       copyBtn.textContent = 'Copy';
